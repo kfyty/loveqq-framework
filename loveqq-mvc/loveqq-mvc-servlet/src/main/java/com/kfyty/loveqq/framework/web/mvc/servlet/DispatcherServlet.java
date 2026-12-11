@@ -7,6 +7,7 @@ import com.kfyty.loveqq.framework.core.method.MethodParameter;
 import com.kfyty.loveqq.framework.core.support.Pair;
 import com.kfyty.loveqq.framework.web.core.http.ServerRequest;
 import com.kfyty.loveqq.framework.web.core.http.ServerResponse;
+import com.kfyty.loveqq.framework.web.core.interceptor.HandlerInterceptor;
 import com.kfyty.loveqq.framework.web.core.route.Route;
 import com.kfyty.loveqq.framework.web.core.request.RequestMethod;
 import com.kfyty.loveqq.framework.web.mvc.servlet.http.ServletServerRequest;
@@ -19,6 +20,7 @@ import lombok.Getter;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import static com.kfyty.loveqq.framework.core.utils.ExceptionUtil.unwrap;
 
@@ -98,8 +100,10 @@ public class DispatcherServlet extends AbstractServletDispatcher<DispatcherServl
     }
 
     protected void processRequest(ServerRequest request, ServerResponse response) throws ServletException {
+        boolean proceed = true;
         Throwable exception = null;
         Route route = this.matchRoute(RequestMethod.matchRequestMethod(request.getMethod()), request);
+        List<HandlerInterceptor> interceptorChains = this.collectAppliedInterceptor(request, response);
         try {
             // 无匹配，转发到 404
             if (route == null) {
@@ -111,14 +115,15 @@ public class DispatcherServlet extends AbstractServletDispatcher<DispatcherServl
             this.prepareRequestResponse(route, request, response);
 
             // 应用前置拦截器
-            if (this.applyPreInterceptor(request, response, route)) {
+            proceed = this.applyPreInterceptor(request, response, route, interceptorChains);
+            if (proceed) {
                 // 应用路由处理请求
                 final Pair<MethodParameter, Object> routeResult = route.applyRoute(request, response, this);
                 final MethodParameter parameter = routeResult.getKey();
                 final Object retValue = routeResult.getValue();
 
                 // 应用后置处理器并处理返回值
-                final Object postValue = this.applyPostInterceptor(request, response, route, retValue);
+                final Object postValue = this.applyPostInterceptor(request, response, route, retValue, interceptorChains);
 
                 // 处理返回值
                 if (postValue != null) {
@@ -130,8 +135,8 @@ public class DispatcherServlet extends AbstractServletDispatcher<DispatcherServl
             log.error("process request error: {}", e.getMessage(), e);
             this.handleException(request, response, route, e);
         } finally {
-            if (route != null) {
-                this.applyCompletionInterceptor(request, response, route, exception);
+            if (proceed && route != null) {
+                this.applyCompletionInterceptor(request, response, route, exception, interceptorChains);
             }
         }
     }

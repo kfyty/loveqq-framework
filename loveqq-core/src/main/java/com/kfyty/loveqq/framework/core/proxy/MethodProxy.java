@@ -22,6 +22,12 @@ import static com.kfyty.loveqq.framework.core.utils.AnnotationUtil.findAnnotatio
 @Data
 public class MethodProxy {
     /**
+     * 代理目标
+     * 当为 javassist 代理，且直接代理抽象类时，为空
+     */
+    private Object target;
+
+    /**
      * 代理对象
      */
     private final Object proxy;
@@ -40,12 +46,6 @@ public class MethodProxy {
      * javassist 的代理方法对象
      */
     private final Method proxyMethod;
-
-    /**
-     * 代理目标
-     * 当为 javassist 代理，且直接代理抽象类时，为空
-     */
-    private Object target;
 
     /**
      * 是否应该使用代理方法执行自调用

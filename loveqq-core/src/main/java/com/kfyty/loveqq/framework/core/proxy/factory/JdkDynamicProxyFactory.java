@@ -7,6 +7,7 @@ import com.kfyty.loveqq.framework.core.utils.ReflectUtil;
 import lombok.NoArgsConstructor;
 
 import java.lang.reflect.Proxy;
+import java.util.LinkedList;
 
 import static java.util.Collections.emptyList;
 import static java.util.Optional.ofNullable;
@@ -30,6 +31,7 @@ public class JdkDynamicProxyFactory extends DynamicProxyFactory {
     @Override
     @SuppressWarnings("unchecked")
     public <T> T createProxy(T source, Class<T> targetClass, Class<?>[] argTypes, Object[] argValues) {
-        return (T) Proxy.newProxyInstance(ClassLoaderUtil.classLoader(targetClass), ReflectUtil.getInterfaces(targetClass), new MethodInterceptorChain(source, ofNullable(this.points).orElse(emptyList())));
+        MethodInterceptorChain chain = new MethodInterceptorChain(source, ofNullable(this.points).orElse(new LinkedList<>()));
+        return (T) Proxy.newProxyInstance(ClassLoaderUtil.classLoader(targetClass), ReflectUtil.getInterfaces(targetClass), chain);
     }
 }

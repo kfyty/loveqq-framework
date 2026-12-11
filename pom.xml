@@ -112,7 +112,7 @@
         <slf4j.version>2.0.13</slf4j.version>
         <ant.version>1.10.14</ant.version>
         <junit.version>5.10.3</junit.version>
-        <lombok.version>1.18.30</lombok.version>
+        <lombok.version>1.18.46</lombok.version>
 
         <flatten.plugin.version>1.7.0</flatten.plugin.version>
         <source.plugin.version>3.3.1</source.plugin.version>
@@ -459,6 +459,7 @@
                     <source>${maven.source.version}</source>
                     <target>${maven.target.version}</target>
                     <parameters>true</parameters>
+                    <proc>full</proc>
                 </configuration>
             </plugin>
 

@@ -5,6 +5,7 @@ import com.kfyty.loveqq.framework.core.support.Pair;
 import com.kfyty.loveqq.framework.web.core.AbstractReactiveDispatcher;
 import com.kfyty.loveqq.framework.web.core.http.ServerRequest;
 import com.kfyty.loveqq.framework.web.core.http.ServerResponse;
+import com.kfyty.loveqq.framework.web.core.interceptor.HandlerInterceptor;
 import com.kfyty.loveqq.framework.web.core.route.Route;
 import com.kfyty.loveqq.framework.web.core.request.resolver.HandlerMethodReturnValueProcessor;
 import com.kfyty.loveqq.framework.web.core.request.support.ModelViewContainer;
@@ -22,6 +23,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicReference;
@@ -56,8 +58,8 @@ public class DispatcherHandler extends AbstractReactiveDispatcher<DispatcherHand
     }
 
     protected Route prepareRequestResponse(Route route, ServerRequest request, ServerResponse response) {
-        super.prepareRequestResponse(route, request, response);
         request.setAttribute(DISPATCHER_HANDLER_ATTRIBUTE, this);
+        super.prepareRequestResponse(route, request, response);
         return route;
     }
 
@@ -67,15 +69,16 @@ public class DispatcherHandler extends AbstractReactiveDispatcher<DispatcherHand
             return this.reactiveWriter.writeStatus(404, request, response);
         }
         AtomicReference<Throwable> throwableReference = new AtomicReference<>();
+        List<HandlerInterceptor> interceptorsChains = this.collectAppliedInterceptor(request, response);
         return Mono.just(this.prepareRequestResponse(route, request, response))
-                .filterWhen(e -> this.applyPreInterceptorAsync(request, response, e))
+                .filterWhen(e -> this.applyPreInterceptorAsync(request, response, e, interceptorsChains))
                 .flatMap(e -> Mono.from(e.applyRouteAsync(request, response, this)))
                 .flatMap(p -> this.adapterReturnValue(p.getKey(), p.getValue(), route, request, response).map(val -> new Pair<>(p.getKey(), val)))
-                .flatMap(p -> this.applyPostInterceptorAsync(request, response, route, p.getValue()).map(val -> new Pair<>(p.getKey(), val)))
+                .flatMap(p -> this.applyPostInterceptorAsync(request, response, route, p.getValue(), interceptorsChains).map(val -> new Pair<>(p.getKey(), val)))
                 .flatMap(p -> Mono.from(this.handleReturnValue(p.getValue(), p.getKey(), request, response)))
                 .onErrorResume(ex -> this.handleException(request, response, route, ex).flatMap(p -> Mono.from(this.handleReturnValue(p.getValue(), p.getKey(), request, response))))
                 .doOnError(e -> this.onError(throwableReference, e))
-                .doFinally(s -> this.applyCompletionInterceptorAsync(request, response, route, throwableReference.get()).subscribeOn(Schedulers.immediate()).subscribe());
+                .doFinally(s -> this.applyCompletionInterceptorAsync(request, response, route, throwableReference.get(), interceptorsChains).subscribeOn(Schedulers.immediate()).subscribe());
     }
 
     protected Mono<Pair<MethodParameter, ?>> handleException(ServerRequest request, ServerResponse response, Route route, Throwable throwable) {

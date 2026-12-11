@@ -188,29 +188,29 @@ public abstract class AbstractDispatcher<T extends AbstractDispatcher<T>> implem
         return route;
     }
 
-    protected boolean applyPreInterceptor(ServerRequest request, ServerResponse response, Route handler) {
-        for (HandlerInterceptor interceptor : this.interceptorChains) {
-            if (this.shouldApplyInterceptor(request, response, interceptor) && !interceptor.preHandle(request, response, handler)) {
+    protected List<HandlerInterceptor> collectAppliedInterceptor(ServerRequest request, ServerResponse response) {
+        return this.interceptorChains.stream().filter(e -> this.shouldApplyInterceptor(request, response, e)).toList();
+    }
+
+    protected boolean applyPreInterceptor(ServerRequest request, ServerResponse response, Route handler, List<HandlerInterceptor> interceptorChains) {
+        for (HandlerInterceptor interceptor : interceptorChains) {
+            if (!interceptor.preHandle(request, response, handler)) {
                 return false;
             }
         }
         return true;
     }
 
-    protected Object applyPostInterceptor(ServerRequest request, ServerResponse response, Route handler, Object value) {
+    protected Object applyPostInterceptor(ServerRequest request, ServerResponse response, Route handler, Object value, List<HandlerInterceptor> interceptorChains) {
         for (HandlerInterceptor interceptor : this.interceptorChains) {
-            if (this.shouldApplyInterceptor(request, response, interceptor)) {
-                value = interceptor.postHandle(request, response, handler, value);
-            }
+            value = interceptor.postHandle(request, response, handler, value);
         }
         return value;
     }
 
-    protected void applyCompletionInterceptor(ServerRequest request, ServerResponse response, Route handler, Throwable e) {
+    protected void applyCompletionInterceptor(ServerRequest request, ServerResponse response, Route handler, Throwable e, List<HandlerInterceptor> interceptorChains) {
         for (HandlerInterceptor interceptor : this.interceptorChains) {
-            if (this.shouldApplyInterceptor(request, response, interceptor)) {
-                interceptor.afterCompletion(request, response, handler, e);
-            }
+            interceptor.afterCompletion(request, response, handler, e);
         }
     }
 

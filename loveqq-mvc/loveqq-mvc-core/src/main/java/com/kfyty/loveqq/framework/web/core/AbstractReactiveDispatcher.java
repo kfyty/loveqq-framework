@@ -25,18 +25,15 @@ import java.util.stream.Collectors;
 @EqualsAndHashCode(callSuper = true)
 public abstract class AbstractReactiveDispatcher<T extends AbstractReactiveDispatcher<T>> extends AbstractDispatcher<T> {
 
-    protected Mono<Boolean> applyPreInterceptorAsync(ServerRequest request, ServerResponse response, Route handler) {
-        List<HandlerInterceptor> chains = this.interceptorChains.stream().filter(e -> this.shouldApplyInterceptor(request, response, e)).collect(Collectors.toList());
+    protected Mono<Boolean> applyPreInterceptorAsync(ServerRequest request, ServerResponse response, Route handler, List<HandlerInterceptor> chains) {
         return this.applyPreInterceptorAsync(chains, request, response, handler, 0);
     }
 
-    protected Mono<Object> applyPostInterceptorAsync(ServerRequest request, ServerResponse response, Route handler, Object value) {
-        List<HandlerInterceptor> chains = this.interceptorChains.stream().filter(e -> this.shouldApplyInterceptor(request, response, e)).collect(Collectors.toList());
+    protected Mono<Object> applyPostInterceptorAsync(ServerRequest request, ServerResponse response, Route handler, Object value, List<HandlerInterceptor> chains) {
         return this.applyPostInterceptorAsync(chains, request, response, handler, value, 0);
     }
 
-    protected Mono<Void> applyCompletionInterceptorAsync(ServerRequest request, ServerResponse response, Route handler, Throwable ex) {
-        List<HandlerInterceptor> chains = this.interceptorChains.stream().filter(e -> this.shouldApplyInterceptor(request, response, e)).collect(Collectors.toList());
+    protected Mono<Void> applyCompletionInterceptorAsync(ServerRequest request, ServerResponse response, Route handler, Throwable ex, List<HandlerInterceptor> chains) {
         return this.applyCompletionInterceptorAsync(chains, request, response, handler, ex, 0);
     }
 
