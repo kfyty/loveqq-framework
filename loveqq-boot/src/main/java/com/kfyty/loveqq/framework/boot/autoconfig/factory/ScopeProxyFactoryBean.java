@@ -44,7 +44,7 @@ public class ScopeProxyFactoryBean<T> implements FactoryBean<T> {
     }
 
     @Override
-    public boolean shouldApplyLifecycle() {
+    public boolean hasLifecycle() {
         return false;
     }
 }

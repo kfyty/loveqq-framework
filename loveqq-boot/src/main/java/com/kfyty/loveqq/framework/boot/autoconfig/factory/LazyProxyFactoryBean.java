@@ -52,7 +52,7 @@ public class LazyProxyFactoryBean<T> implements FactoryBean<T>, BeanFactoryAware
     }
 
     @Override
-    public boolean shouldApplyLifecycle() {
+    public boolean hasLifecycle() {
         return false;
     }
 }

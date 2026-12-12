@@ -36,11 +36,11 @@ public interface FactoryBean<T> {
 
     /**
      * 该工厂 bean 生产的 bean 是否应该应用完整的生命周期
-     * 某些实现不应用应用，因为仅仅是代理
+     * 比如懒加载代理，生产的代理类执行生命周期回调，会导致创建真实的 bean，与实际意图相悖
      *
      * @return true/false
      */
-    default boolean shouldApplyLifecycle() {
+    default boolean hasLifecycle() {
         return true;
     }
 }

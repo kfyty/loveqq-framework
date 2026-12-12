@@ -360,8 +360,7 @@ public abstract class AbstractBeanFactory implements ApplicationContextAware, Be
     public Object registerBean(String name, Object bean) {
         synchronized (this.beanInstances) {
             BeanDefinition beanDefinition = this.doRegisterBean(name, bean);
-            bean = this.getExposedBean(beanDefinition, bean);
-            this.autowiredBean(name, bean);
+            this.autowiredBean(name, bean = this.getExposedBean(beanDefinition, bean));
             return this.invokeLifecycle(beanDefinition, bean);
         }
     }
@@ -522,17 +521,18 @@ public abstract class AbstractBeanFactory implements ApplicationContextAware, Be
     }
 
     protected Object invokeLifecycle(BeanDefinition beanDefinition, Object bean) {
-        if (beanDefinition instanceof FactoryBeanDefinition fbd) {
-            FactoryBean<?> factoryBeanCache = FactoryBeanDefinition.getFactoryBeanCache(fbd.getFactoryBeanDefinition());
-            if (!factoryBeanCache.shouldApplyLifecycle()) {
-                return bean;
-            }
-        }
         return this.initializingBean(beanDefinition, bean);
     }
 
     protected Object initializingBean(BeanDefinition beanDefinition, Object bean) {
-        String beanName = beanDefinition.getBeanName();
+        if (beanDefinition instanceof FactoryBeanDefinition fbd) {
+            FactoryBean<?> factoryBeanCache = FactoryBeanDefinition.getFactoryBeanCache(fbd.getFactoryBeanDefinition());
+            if (!factoryBeanCache.hasLifecycle()) {
+                return bean;
+            }
+        }
+
+        final String beanName = beanDefinition.getBeanName();
 
         for (BeanPostProcessor beanPostProcessor : this.getBeanPostProcessors()) {
             Object newBean = beanPostProcessor.postProcessBeforeInitialization(bean, beanName);
@@ -565,15 +565,15 @@ public abstract class AbstractBeanFactory implements ApplicationContextAware, Be
     }
 
     protected void destroyBean(BeanDefinition beanDefinition, Object bean) {
-        boolean applyLifeCycle = true;
+        boolean hasLifeCycle = true;
         final String beanName = beanDefinition.getBeanName();
 
         if (beanDefinition instanceof FactoryBeanDefinition fbd) {
             FactoryBean<?> factoryBeanCache = FactoryBeanDefinition.getFactoryBeanCache(fbd.getFactoryBeanDefinition());
-            applyLifeCycle = factoryBeanCache.shouldApplyLifecycle();
+            hasLifeCycle = factoryBeanCache.hasLifecycle();
         }
 
-        if (applyLifeCycle) {
+        if (hasLifeCycle) {
             try {
                 for (BeanPostProcessor beanPostProcessor : this.getBeanPostProcessors()) {
                     beanPostProcessor.postProcessBeforeDestroy(bean, beanName);
