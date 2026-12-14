@@ -10,7 +10,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 描述: bean 作用域
+ * 描述: bean 线程作用域，必须使用作用域代理，否则无效
  *
  * @author kfyty725
  * @date 2021/7/11 10:40
@@ -18,14 +18,7 @@ import java.lang.annotation.Target;
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
-@Scope(BeanDefinition.SCOPE_THREAD)
 @Target({ElementType.TYPE, ElementType.METHOD})
+@Scope(value = BeanDefinition.SCOPE_THREAD, scopeProxy = true)
 public @interface ThreadScope {
-    /**
-     * 是否使用作用域代理
-     *
-     * @return 默认 true
-     */
-    @AliasFor(annotation = Scope.class)
-    boolean scopeProxy() default true;
 }

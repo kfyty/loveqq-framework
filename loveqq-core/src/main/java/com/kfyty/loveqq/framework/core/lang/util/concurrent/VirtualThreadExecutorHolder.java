@@ -1,6 +1,5 @@
 package com.kfyty.loveqq.framework.core.lang.util.concurrent;
 
-import com.kfyty.loveqq.framework.core.thread.TraceCallDecorator;
 import com.kfyty.loveqq.framework.core.thread.TraceTaskDecorator;
 
 import java.util.concurrent.ExecutorService;
@@ -24,13 +23,11 @@ public abstract class VirtualThreadExecutorHolder {
      */
     static {
         ExecutorService executor = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("vthread-handler-", 0).factory());
-        DecorateExecutorService decorate = new DecorateExecutorService(executor);
-        decorate.setTaskDecorator(TraceTaskDecorator.INSTANCE);
-        decorate.setCallDecorator(TraceCallDecorator.INSTANCE);
 
-        INSTANCE = decorate;
+        INSTANCE = new DecorateExecutorService(executor).addDecorator(TraceTaskDecorator.INSTANCE);
 
-        // 这里不再添加回调，因为需要在 ApplicationContext#close 中销毁。如果不在 loveqq 环境中使用，请手动调用销毁
+        // 这里不再添加回调，因为需要在 ApplicationContext#close 中销毁，否则的话，可能导致线程池提前销毁，而容器还没有销毁。
+        // 如果不在 loveqq 环境中使用，请手动调用销毁
         // Runtime.getRuntime().addShutdownHook(new Thread(INSTANCE::shutdown));
     }
 

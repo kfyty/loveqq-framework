@@ -1,16 +1,20 @@
 package com.kfyty.loveqq.framework.core.lang.util.concurrent;
 
+import com.kfyty.loveqq.framework.core.thread.TaskDecorator;
+import lombok.Getter;
+
 import java.util.Collection;
+import java.util.LinkedList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static java.util.Objects.requireNonNull;
 
 /**
  * 描述: 线程池包装器
@@ -19,6 +23,7 @@ import java.util.stream.Collectors;
  * @date 2024/4/06 18:46
  * @email kfyty725@hotmail.com
  */
+@Getter
 public class DecorateExecutorService implements ExecutorService {
     /**
      * 包装的线程池
@@ -28,12 +33,7 @@ public class DecorateExecutorService implements ExecutorService {
     /**
      * 任务包装器
      */
-    protected Function<Runnable, Runnable> taskDecorator = null;
-
-    /**
-     * 任务包装器
-     */
-    protected Function<Callable<?>, Callable<?>> callDecorator = null;
+    protected final List<TaskDecorator> taskDecorators;
 
     /**
      * 构造器
@@ -41,50 +41,32 @@ public class DecorateExecutorService implements ExecutorService {
      * @param delegate 包装目标线程池
      */
     public DecorateExecutorService(ExecutorService delegate) {
-        this.delegate = Objects.requireNonNull(delegate);
+        this.delegate = requireNonNull(delegate);
+        this.taskDecorators = new LinkedList<>();
     }
 
-    public ExecutorService getDelegate() {
-        return delegate;
-    }
-
-    public DecorateExecutorService setTaskDecorator(Function<Runnable, Runnable> taskDecorator) {
-        this.taskDecorator = taskDecorator;
+    public DecorateExecutorService addDecorator(TaskDecorator taskDecorator) {
+        this.taskDecorators.add(taskDecorator);
         return this;
     }
 
-    public DecorateExecutorService setCallDecorator(Function<Callable<?>, Callable<?>> callDecorator) {
-        this.callDecorator = callDecorator;
-        return this;
-    }
-
-    public DecorateExecutorService andThenDelegateTask(Function<Runnable, Runnable> taskDecorator) {
-        if (this.taskDecorator == null) {
-            this.taskDecorator = taskDecorator;
-        } else {
-            this.taskDecorator = this.taskDecorator.andThen(taskDecorator);
-        }
-        return this;
-    }
-
-    public DecorateExecutorService andThenDelegateCall(Function<Callable<?>, Callable<?>> callDecorator) {
-        if (this.callDecorator == null) {
-            this.callDecorator = callDecorator;
-        } else {
-            this.callDecorator = this.callDecorator.andThen(callDecorator);
-        }
+    public DecorateExecutorService addDecorators(List<TaskDecorator> taskDecorators) {
+        this.taskDecorators.addAll(taskDecorators);
         return this;
     }
 
     public Runnable wrap(Runnable task) {
-        Function<Runnable, Runnable> decorator = this.taskDecorator;
-        return decorator == null ? task : decorator.apply(task);
+        for (TaskDecorator decorator : this.taskDecorators) {
+            task = decorator.decorate(task);
+        }
+        return task;
     }
 
-    @SuppressWarnings("unchecked")
     public <V> Callable<V> wrap(Callable<V> task) {
-        Function<Callable<?>, Callable<?>> decorator = this.callDecorator;
-        return decorator == null ? task : (Callable<V>) decorator.apply(task);
+        for (TaskDecorator decorator : this.taskDecorators) {
+            task = decorator.decorate(task);
+        }
+        return task;
     }
 
     @Override

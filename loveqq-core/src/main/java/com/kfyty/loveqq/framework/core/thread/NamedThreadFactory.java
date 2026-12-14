@@ -20,8 +20,7 @@ public class NamedThreadFactory implements ThreadFactory {
     private final AtomicInteger threadNumber;
 
     public NamedThreadFactory(String prefix) {
-        SecurityManager s = System.getSecurityManager();
-        this.group = (s != null) ? s.getThreadGroup() : Thread.currentThread().getThreadGroup();
+        this.group = Thread.currentThread().getThreadGroup();
         this.prefix = prefix + "-" + poolNumber.getAndIncrement() + "-thread-";
         this.threadNumber = new AtomicInteger(1);
     }

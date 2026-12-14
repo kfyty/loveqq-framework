@@ -19,14 +19,7 @@ import java.lang.annotation.Target;
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
-@Scope(BeanDefinition.SCOPE_APPLICATION)
 @Target({ElementType.TYPE, ElementType.METHOD})
+@Scope(value = BeanDefinition.SCOPE_APPLICATION, scopeProxy = false)
 public @interface ApplicationScope {
-    /**
-     * 是否使用作用域代理
-     *
-     * @return 默认 true
-     */
-    @AliasFor(annotation = Scope.class)
-    boolean scopeProxy() default false;
 }

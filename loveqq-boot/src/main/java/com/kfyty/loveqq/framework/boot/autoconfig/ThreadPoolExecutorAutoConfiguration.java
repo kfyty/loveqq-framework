@@ -3,19 +3,20 @@ package com.kfyty.loveqq.framework.boot.autoconfig;
 import com.kfyty.loveqq.framework.core.autoconfig.DestroyBean;
 import com.kfyty.loveqq.framework.core.autoconfig.InitializingBean;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.ApplicationScope;
+import com.kfyty.loveqq.framework.core.autoconfig.annotation.Autowired;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Bean;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Configuration;
-import com.kfyty.loveqq.framework.core.thread.VirtualThreadCallableDecorator;
-import com.kfyty.loveqq.framework.core.thread.VirtualThreadRunnableDecorator;
+import com.kfyty.loveqq.framework.core.thread.TaskDecorator;
+import com.kfyty.loveqq.framework.core.thread.VirtualThreadTaskDecorator;
 import com.kfyty.loveqq.framework.core.lang.util.concurrent.DecorateExecutorService;
 import com.kfyty.loveqq.framework.core.lang.util.concurrent.DecorateScheduledExecutorService;
 import com.kfyty.loveqq.framework.core.lang.util.concurrent.VirtualThreadExecutorHolder;
 import com.kfyty.loveqq.framework.core.thread.NamedThreadFactory;
-import com.kfyty.loveqq.framework.core.thread.TraceCallDecorator;
 import com.kfyty.loveqq.framework.core.thread.TraceTaskDecorator;
 import com.kfyty.loveqq.framework.core.utils.CommonUtil;
 import com.kfyty.loveqq.framework.core.utils.IOC;
 
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledExecutorService;
@@ -38,6 +39,13 @@ import static com.kfyty.loveqq.framework.core.utils.CommonUtil.CPU_CORE;
 @ApplicationScope
 public class ThreadPoolExecutorAutoConfiguration implements InitializingBean, DestroyBean {
     /**
+     * 任务装饰器
+     * 任务装饰器更新比较麻烦，这里不提供容器二次刷新后的更新逻辑，如果更新的话请重启
+     */
+    @Autowired(required = false)
+    private List<TaskDecorator> taskDecorators;
+
+    /**
      * 默认的线程池
      * 虚拟线程池是单例模式，所以这里不设置销毁方法，而是 {@link #destroy()} 处理
      *
@@ -58,10 +66,7 @@ public class ThreadPoolExecutorAutoConfiguration implements InitializingBean, De
                 new NamedThreadFactory("default-task-executor"),
                 new ThreadPoolExecutor.CallerRunsPolicy()                                                               // 更多任务直接执行
         );
-        DecorateExecutorService decorate = new DecorateExecutorService(executor);
-        decorate.setTaskDecorator(TraceTaskDecorator.INSTANCE);
-        decorate.setCallDecorator(TraceCallDecorator.INSTANCE);
-        return decorate;
+        return new DecorateExecutorService(executor).addDecorator(TraceTaskDecorator.INSTANCE).addDecorators(this.taskDecorators);
     }
 
     /**
@@ -74,13 +79,11 @@ public class ThreadPoolExecutorAutoConfiguration implements InitializingBean, De
     public ScheduledExecutorService defaultScheduledThreadPoolExecutor() {
         ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(CPU_CORE, new NamedThreadFactory("default-scheduled-executor"));
         DecorateScheduledExecutorService decorate = new DecorateScheduledExecutorService(executor);
-        decorate.setTaskDecorator(TraceTaskDecorator.INSTANCE);
-        decorate.setCallDecorator(TraceCallDecorator.INSTANCE);
+        decorate.addDecorator(TraceTaskDecorator.INSTANCE);
         if (CommonUtil.VIRTUAL_THREAD_SUPPORTED) {
-            decorate.andThenDelegateTask(VirtualThreadRunnableDecorator.INSTANCE);
-            decorate.andThenDelegateCall(VirtualThreadCallableDecorator.INSTANCE);
+            decorate.addDecorator(VirtualThreadTaskDecorator.INSTANCE);
         }
-        return decorate;
+        return decorate.addDecorators(this.taskDecorators);
     }
 
     @Override

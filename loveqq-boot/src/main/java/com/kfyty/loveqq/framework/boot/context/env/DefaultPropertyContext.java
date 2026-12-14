@@ -171,9 +171,9 @@ public class DefaultPropertyContext implements ConfigurableApplicationContextAwa
 
     @Override
     public void setRefreshProperty(String key, String value) {
-        System.setProperty(REFRESH_PROPERTY_PREFIX + '.' + key, value);
-
         this.setProperty(key, value);
+
+        System.setProperty(REFRESH_PROPERTY_PREFIX + '.' + key, value);
 
         this.applicationContext.publishEvent(new PropertyContextRefreshedEvent(this));
     }
@@ -182,8 +182,8 @@ public class DefaultPropertyContext implements ConfigurableApplicationContextAwa
     @SuppressWarnings("unchecked")
     public void setRefreshProperty(Pair<String, String>... properties) {
         for (Pair<String, String> property : properties) {
-            System.setProperty(REFRESH_PROPERTY_PREFIX + '.' + property.getKey(), property.getValue());
             this.setProperty(property.getKey(), property.getValue());
+            System.setProperty(REFRESH_PROPERTY_PREFIX + '.' + property.getKey(), property.getValue());
         }
         this.applicationContext.publishEvent(new PropertyContextRefreshedEvent(this));
     }
