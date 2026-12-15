@@ -1,5 +1,6 @@
 package com.kfyty.loveqq.framework.core.proxy.aop;
 
+import com.kfyty.loveqq.framework.core.lang.ScopedLocal;
 import org.aspectj.lang.JoinPoint;
 
 /**
@@ -10,19 +11,7 @@ import org.aspectj.lang.JoinPoint;
  * @email kfyty725@hotmail.com
  */
 public abstract class JoinPointHolder {
-    private static final ThreadLocal<JoinPoint> CURRENT_JOIN_POINT = new ThreadLocal<>();
-
-    /**
-     * 设置 {@link JoinPoint}
-     *
-     * @param joinPoint {@link JoinPoint}
-     * @return 当前线程之前的 {@link JoinPoint}
-     */
-    public static JoinPoint set(JoinPoint joinPoint) {
-        JoinPoint prev = CURRENT_JOIN_POINT.get();
-        CURRENT_JOIN_POINT.set(joinPoint);
-        return prev;
-    }
+    public static final ScopedLocal<JoinPoint> CURRENT_JOIN_POINT = ScopedLocal.create();
 
     /**
      * 获取 {@link JoinPoint}

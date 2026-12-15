@@ -1,5 +1,9 @@
 package com.kfyty.loveqq.framework.core.lang;
 
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableRunnable;
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableSupplier;
+import com.kfyty.loveqq.framework.core.utils.ExceptionUtil;
+
 import java.util.function.Supplier;
 
 /**
@@ -21,11 +25,13 @@ public class ThreadLocalScopedLocal<T> implements ScopedLocal<T> {
     }
 
     @Override
-    public void runWith(T value, Runnable runnable) {
+    public void runWith(T value, ThrowableRunnable runnable) {
         T prev = this.get();
         try {
             this.local.set(value);
             runnable.run();
+        } catch (Throwable e) {
+            throw ExceptionUtil.wrap(e);
         } finally {
             if (prev == null) {
                 this.local.remove();
@@ -36,7 +42,7 @@ public class ThreadLocalScopedLocal<T> implements ScopedLocal<T> {
     }
 
     @Override
-    public <R> R callWith(T value, Supplier<R> supplier) {
+    public <R> R callWith(T value, ThrowableSupplier<R> supplier) throws Throwable {
         T prev = this.get();
         try {
             this.local.set(value);

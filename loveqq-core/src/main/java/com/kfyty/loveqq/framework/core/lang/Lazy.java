@@ -2,6 +2,7 @@ package com.kfyty.loveqq.framework.core.lang;
 
 import com.kfyty.loveqq.framework.core.autoconfig.LaziedObject;
 import com.kfyty.loveqq.framework.core.exception.ResolvableException;
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableSupplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
@@ -80,20 +81,6 @@ public class Lazy<T> implements LaziedObject<T> {
     @Override
     public String toString() {
         return this.value == null ? "Not init: " + this.provider : this.value.toString();
-    }
-
-    /**
-     * 可抛出异常的提供者
-     *
-     * @param <T>
-     */
-    public interface ThrowableSupplier<T> {
-        /**
-         * 获取值
-         *
-         * @return 值
-         */
-        T get() throws Throwable;
     }
 
     /**

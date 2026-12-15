@@ -2,6 +2,7 @@ package com.kfyty.loveqq.framework.boot.mvc.server.netty.http;
 
 import com.kfyty.loveqq.framework.core.lang.Lazy;
 import com.kfyty.loveqq.framework.core.lang.Value;
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableSupplier;
 import com.kfyty.loveqq.framework.core.proxy.MethodInterceptorChain;
 import com.kfyty.loveqq.framework.core.proxy.MethodInterceptorChainPoint;
 import com.kfyty.loveqq.framework.core.proxy.MethodProxy;
@@ -356,7 +357,7 @@ public class NettyServerRequest implements ServerRequest {
      * @param upload 上传数据
      * @return 输入流提供者
      */
-    public static Lazy.ThrowableSupplier<InputStream> newInputStream(HttpData upload) {
+    public static ThrowableSupplier<InputStream> newInputStream(HttpData upload) {
         if (upload.isInMemory()) {
             byte[] bytes = getBytes(upload);
             return () -> new ByteArrayInputStream(bytes);

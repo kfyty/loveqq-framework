@@ -10,6 +10,7 @@ import com.kfyty.loveqq.framework.web.core.http.ServerResponse;
 import org.reactivestreams.Publisher;
 import reactor.core.publisher.Mono;
 
+import static com.kfyty.loveqq.framework.core.lang.ConstantConfig.traceId;
 import static com.kfyty.loveqq.framework.web.mvc.reactor.request.support.RequestContextHolder.REQUEST_CONTEXT_ATTRIBUTE;
 import static com.kfyty.loveqq.framework.web.mvc.reactor.request.support.RequestContextHolder.REQUEST_TRACE_ID_ATTRIBUTE;
 import static com.kfyty.loveqq.framework.web.mvc.reactor.request.support.ResponseContextHolder.RESPONSE_CONTEXT_ATTRIBUTE;
@@ -28,7 +29,7 @@ public class RequestResponseContextHolderFilter implements Filter {
     @Override
     public Publisher<Void> doFilter(ServerRequest request, ServerResponse response, FilterChain chain) {
         String header = request.getHeader(ConstantConfig.TRACE_ID);
-        String traceId = header != null && !header.isEmpty() ? header : ConstantConfig.traceId();
+        String traceId = header == null || header.isEmpty() ? traceId() : header;
 
         request.setAttribute(REQUEST_TRACE_ID_ATTRIBUTE, traceId);
 

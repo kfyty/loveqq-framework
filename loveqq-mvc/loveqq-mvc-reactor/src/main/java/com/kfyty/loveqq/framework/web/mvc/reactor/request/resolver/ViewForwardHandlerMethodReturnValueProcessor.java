@@ -74,13 +74,10 @@ public class ViewForwardHandlerMethodReturnValueProcessor implements ReactiveHan
      * @return 转发对象
      */
     protected Object doForward(String view, ModelViewContainer container) {
-        ServerRequest prevRequest = RequestContextHolder.set(container.getRequest());
-        ServerResponse prevResponse = ResponseContextHolder.set(container.getResponse());
-        try {
-            return container.getResponse().sendForward(container.getPrefix() + removePrefix(VIEW_FORWARD, view) + container.getSuffix());
-        } finally {
-            RequestContextHolder.set(prevRequest);
-            ResponseContextHolder.set(prevResponse);
-        }
+        return RequestContextHolder.callWith(
+                container.getRequest(),
+                container.getResponse(),
+                () -> container.getResponse().sendForward(container.getPrefix() + removePrefix(VIEW_FORWARD, view) + container.getSuffix())
+        );
     }
 }

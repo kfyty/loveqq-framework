@@ -1,7 +1,11 @@
 package com.kfyty.loveqq.framework.core.jdbc;
 
 import com.kfyty.loveqq.framework.core.jdbc.transaction.Transaction;
+import com.kfyty.loveqq.framework.core.lang.ScopedLocal;
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableSupplier;
 import lombok.extern.slf4j.Slf4j;
+
+import java.sql.SQLException;
 
 /**
  * 描述: jdbc transaction holder
@@ -12,11 +16,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class TransactionHolder {
-    private static final ThreadLocal<Transaction> CURRENT_TRANSACTION = new ThreadLocal<>();
-
-    public static void setCurrentTransaction(Transaction transaction) {
-        CURRENT_TRANSACTION.set(transaction);
-    }
+    private static final ScopedLocal<Transaction> CURRENT_TRANSACTION = ScopedLocal.create();
 
     public static Transaction currentTransaction() {
         return currentTransaction(true);
@@ -24,17 +24,17 @@ public class TransactionHolder {
 
     public static Transaction currentTransaction(boolean valid) {
         Transaction transaction = CURRENT_TRANSACTION.get();
-        if (valid && transaction == null) {
-            throw new IllegalStateException("the current thread is not bound to the transaction !");
+        if (transaction == null && valid) {
+            throw new IllegalStateException("The current thread is not bound to the transaction !");
         }
         return transaction;
     }
 
-    public static void resetCurrentTransaction(Transaction before) {
+    public static <T> Object proceedOnTransaction(Transaction transaction, ThrowableSupplier<T> supplier) throws SQLException {
         try {
-            CURRENT_TRANSACTION.set(before);
-        } catch (Exception e) {
-            log.warn("remove current transaction failed !", e);
+            return CURRENT_TRANSACTION.callWith(transaction, supplier);
+        } catch (Throwable e) {
+            throw e instanceof SQLException se ? se : new SQLException(e);
         }
     }
 }

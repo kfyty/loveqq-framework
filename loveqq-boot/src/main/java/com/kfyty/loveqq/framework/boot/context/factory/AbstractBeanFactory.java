@@ -104,15 +104,6 @@ public abstract class AbstractBeanFactory implements ApplicationContextAware, Be
         return AutowiredProcessor.CURRENT_CREATING_BEAN.get();
     }
 
-    /**
-     * 设置当前创建中的 bean
-     *
-     * @param beanName bean name
-     */
-    public static void setCreatingBean(String beanName) {
-        AutowiredProcessor.CURRENT_CREATING_BEAN.set(beanName);
-    }
-
     public AbstractBeanFactory() {
         this.beanDefinitions = new ConcurrentHashMap<>();
         this.beanInstances = new ConcurrentHashMap<>();

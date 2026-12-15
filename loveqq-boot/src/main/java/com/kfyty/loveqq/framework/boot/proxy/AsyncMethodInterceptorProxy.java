@@ -5,6 +5,7 @@ import com.kfyty.loveqq.framework.core.autoconfig.annotation.Async;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Order;
 import com.kfyty.loveqq.framework.core.autoconfig.internal.InternalPriority;
 import com.kfyty.loveqq.framework.core.exception.AsyncMethodException;
+import com.kfyty.loveqq.framework.core.lang.ScopedLocal;
 import com.kfyty.loveqq.framework.core.proxy.MethodInterceptorChain;
 import com.kfyty.loveqq.framework.core.proxy.MethodInterceptorChainPoint;
 import com.kfyty.loveqq.framework.core.proxy.MethodProxy;
@@ -47,7 +48,7 @@ public class AsyncMethodInterceptorProxy implements MethodInterceptorChainPoint,
     /**
      * 静态 {@link Async.Await} 上下文引用
      */
-    private static final ThreadLocal<Boolean> AWAIT = new ThreadLocal<>();
+    private static final ScopedLocal<Boolean> AWAIT = ScopedLocal.create();
 
     /**
      * 应用上下文
@@ -57,12 +58,6 @@ public class AsyncMethodInterceptorProxy implements MethodInterceptorChainPoint,
     public static Boolean isAwait() {
         Boolean await = AWAIT.get();
         return await != null && await;
-    }
-
-    public static Boolean setAwait(Boolean await) {
-        Boolean prev = AWAIT.get();
-        AWAIT.set(await);
-        return prev;
     }
 
     @Override
@@ -75,12 +70,7 @@ public class AsyncMethodInterceptorProxy implements MethodInterceptorChainPoint,
             return proceed(async, methodProxy, chain);
         }
 
-        Boolean prev = setAwait(await.value());
-        try {
-            return proceed(async, methodProxy, chain);
-        } finally {
-            setAwait(prev);
-        }
+        return AWAIT.callWith(await.value(), () -> proceed(async, methodProxy, chain));
     }
 
     protected Object proceed(Async async, MethodProxy methodProxy, MethodInterceptorChain chain) throws Throwable {

@@ -1,7 +1,12 @@
 package com.kfyty.loveqq.framework.web.core.request.support;
 
 import com.kfyty.loveqq.framework.core.lang.ConstantConfig;
+import com.kfyty.loveqq.framework.core.lang.ScopedLocal;
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableRunnable;
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableSupplier;
+import com.kfyty.loveqq.framework.core.utils.ExceptionUtil;
 import com.kfyty.loveqq.framework.web.core.http.ServerRequest;
+import com.kfyty.loveqq.framework.web.core.http.ServerResponse;
 import org.slf4j.MDC;
 
 import java.util.function.Supplier;
@@ -23,7 +28,7 @@ public class RequestContextHolder {
     /**
      * 线程本地缓存
      */
-    private static final ThreadLocal<ServerRequest> REQUEST_LOCAL = new ThreadLocal<>();
+    static final ScopedLocal<ServerRequest> REQUEST_LOCAL = ScopedLocal.create();
 
     public static ServerRequest get() {
         ServerRequest request = REQUEST_LOCAL.get();
@@ -33,10 +38,32 @@ public class RequestContextHolder {
         return request;
     }
 
-    public static ServerRequest set(ServerRequest request) {
-        ServerRequest prev = REQUEST_LOCAL.get();
-        REQUEST_LOCAL.set(request);
-        return prev;
+    /**
+     * 将请求/响应作为上下文执行逻辑
+     *
+     * @param request  请求
+     * @param response 响应
+     * @param runnable 逻辑
+     * @return 返回值
+     */
+    public static void runWith(ServerRequest request, ServerResponse response, ThrowableRunnable runnable) {
+        RequestContextHolder.REQUEST_LOCAL.runWith(request, () -> ResponseContextHolder.RESPONSE_LOCAL.runWith(response, runnable));
+    }
+
+    /**
+     * 将请求/响应作为上下文执行逻辑
+     *
+     * @param request  请求
+     * @param response 响应
+     * @param supplier 逻辑
+     * @return 返回值
+     */
+    public static <T> T callWith(ServerRequest request, ServerResponse response, ThrowableSupplier<T> supplier) {
+        try {
+            return RequestContextHolder.REQUEST_LOCAL.callWith(request, () -> ResponseContextHolder.RESPONSE_LOCAL.callWith(response, supplier));
+        } catch (Throwable e) {
+            throw ExceptionUtil.wrap(e);
+        }
     }
 
     /**

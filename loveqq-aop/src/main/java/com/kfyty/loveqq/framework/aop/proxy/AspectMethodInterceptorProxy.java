@@ -14,7 +14,6 @@ import com.kfyty.loveqq.framework.core.proxy.aop.AdviceMethodInterceptorChainPoi
 import com.kfyty.loveqq.framework.core.proxy.aop.JoinPointHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.aopalliance.aop.Advice;
-import org.aspectj.lang.JoinPoint;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -55,14 +54,8 @@ public class AspectMethodInterceptorProxy implements MethodInterceptorChainPoint
         if (advices.isEmpty()) {
             return chain.proceed(methodProxy);
         }
-        JoinPoint prevJoinPoint = null;
-        try {
-            MethodInvocationProceedingJoinPoint currentJoinPoint = this.buildMethodInvocationProceedingJoinPoint(methodProxy, chain, advices);
-            prevJoinPoint = JoinPointHolder.set(currentJoinPoint);
-            return currentJoinPoint.proceed();
-        } finally {
-            JoinPointHolder.set(prevJoinPoint);
-        }
+        MethodInvocationProceedingJoinPoint currentJoinPoint = this.buildMethodInvocationProceedingJoinPoint(methodProxy, chain, advices);
+        return JoinPointHolder.CURRENT_JOIN_POINT.callWith(currentJoinPoint, currentJoinPoint::proceed);
     }
 
     protected MethodInvocationProceedingJoinPoint buildMethodInvocationProceedingJoinPoint(MethodProxy methodProxy, MethodInterceptorChain chain, List<MethodInterceptorChainPoint> advices) {

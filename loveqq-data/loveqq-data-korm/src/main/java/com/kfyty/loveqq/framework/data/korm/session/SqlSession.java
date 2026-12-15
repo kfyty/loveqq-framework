@@ -79,7 +79,7 @@ public class SqlSession implements InvocationHandler {
     public Transaction getTransaction() {
         Transaction transaction = TransactionHolder.currentTransaction(false);
         if (transaction == null) {
-            TransactionHolder.setCurrentTransaction(transaction = this.configuration.getTransactionFactory().get());
+            transaction = this.configuration.getTransactionFactory().get();
         }
         return transaction;
     }
@@ -123,9 +123,8 @@ public class SqlSession implements InvocationHandler {
         SQLParametersResolveUtil.checkMapKey(annotation.get(), returnType);
         final String sql = this.resolveSQL(mapperMethod, annotation, params);
         final Pair<String, MethodParameter[]> sqlParams = SQLParametersResolveUtil.resolveSQL(sql, params);
-        final Transaction before = TransactionHolder.currentTransaction(false);
-        try {
-            Transaction transaction = this.getTransaction();
+        final Transaction transaction = this.getTransaction();
+        return TransactionHolder.proceedOnTransaction(transaction, () -> {
             if (notEmpty(this.configuration.getInterceptorMethodChain())) {
                 MethodParameter method = new MethodParameter(mapperMethod, params.values().toArray(MethodParameter[]::new));
                 return this.invokeInterceptorChain(method, annotation.get(), sqlParams, returnType);
@@ -134,9 +133,7 @@ public class SqlSession implements InvocationHandler {
                 return JdbcUtil.query(transaction, returnType, sqlParams.getKey(), Arrays.stream(sqlParams.getValue()).map(MethodParameter::getValue).toArray());
             }
             return JdbcUtil.execute(transaction, sqlParams.getKey(), Arrays.stream(sqlParams.getValue()).map(MethodParameter::getValue).toArray());
-        } finally {
-            TransactionHolder.resetCurrentTransaction(before);
-        }
+        });
     }
 
     /**

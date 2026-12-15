@@ -1,7 +1,10 @@
 package com.kfyty.loveqq.framework.core.lang;
 
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableRunnable;
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableSupplier;
+import com.kfyty.loveqq.framework.core.utils.ExceptionUtil;
+
 import java.lang.ScopedValue;
-import java.util.function.Supplier;
 
 /**
  * 描述:
@@ -22,12 +25,18 @@ public class ScopedValueScopedLocal<T> implements ScopedLocal<T> {
     }
 
     @Override
-    public void runWith(T value, Runnable runnable) {
-        ScopedValue.where(VALUE, value).run(runnable);
+    public void runWith(T value, ThrowableRunnable runnable) {
+        ScopedValue.where(VALUE, value).run(() -> {
+            try {
+                runnable.run();
+            } catch (Throwable e) {
+                throw ExceptionUtil.wrap(e);
+            }
+        });
     }
 
     @Override
-    public <R> R callWith(T value, Supplier<R> supplier) {
+    public <R> R callWith(T value, ThrowableSupplier<R> supplier) throws Throwable {
         return ScopedValue.where(VALUE, value).call(supplier::get);
     }
 }

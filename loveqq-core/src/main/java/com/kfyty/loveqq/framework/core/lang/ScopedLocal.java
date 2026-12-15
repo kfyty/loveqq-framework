@@ -1,9 +1,10 @@
 package com.kfyty.loveqq.framework.core.lang;
 
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableRunnable;
+import com.kfyty.loveqq.framework.core.lang.function.ThrowableSupplier;
 import com.kfyty.loveqq.framework.core.utils.ReflectUtil;
 
 import java.lang.ScopedValue;
-import java.util.function.Supplier;
 
 /**
  * 描述: 抽象 {@link ThreadLocal} 和 {@link ScopedValue}
@@ -31,7 +32,7 @@ public interface ScopedLocal<T> {
      * @param value    值
      * @param runnable 任务
      */
-    void runWith(T value, Runnable runnable);
+    void runWith(T value, ThrowableRunnable runnable);
 
     /**
      * 运行逻辑，将自动清理
@@ -39,7 +40,7 @@ public interface ScopedLocal<T> {
      * @param value    值
      * @param supplier 任务
      */
-    <R> R callWith(T value, Supplier<R> supplier);
+    <R> R callWith(T value, ThrowableSupplier<R> supplier) throws Throwable;
 
     /**
      * 创建一个实例

@@ -2,6 +2,7 @@ package com.kfyty.loveqq.framework.core.proxy;
 
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Order;
 import com.kfyty.loveqq.framework.core.autoconfig.internal.InternalPriority;
+import com.kfyty.loveqq.framework.core.lang.ScopedLocal;
 import com.kfyty.loveqq.framework.core.utils.BeanUtil;
 import lombok.Getter;
 
@@ -30,7 +31,7 @@ public class MethodInterceptorChain extends MethodInvocationInterceptor {
      * 当前正在拦截中的代理链
      * 主要为 {@link com.kfyty.loveqq.framework.core.autoconfig.annotation.Configuration} 的自调用，且代理模式实现提供支持
      */
-    private static final ThreadLocal<MethodInterceptorChain> CURRENT_INTERCEPTOR_CHAIN = new ThreadLocal<>();
+    private static final ScopedLocal<MethodInterceptorChain> CURRENT_INTERCEPTOR_CHAIN = ScopedLocal.create();
 
     /**
      * 当前代理链索引
@@ -103,15 +104,10 @@ public class MethodInterceptorChain extends MethodInvocationInterceptor {
         if (currentChain != null && currentChain.intercepting.equals(methodProxy)) {
             return currentChain.proceed(methodProxy);                                                                   // 该处逻辑只有 @This 以代理模式实现自调用时才会调用
         }
-        try {
-            MethodInterceptorChain newCurrentChain = new MethodInterceptorChain(this.getTarget(), this.chainPoints);
-            newCurrentChain.prevChain = currentChain;
-            newCurrentChain.intercepting = methodProxy;
-            CURRENT_INTERCEPTOR_CHAIN.set(newCurrentChain);
-            return newCurrentChain.proceed(methodProxy);
-        } finally {
-            CURRENT_INTERCEPTOR_CHAIN.set(currentChain);
-        }
+        MethodInterceptorChain newCurrentChain = new MethodInterceptorChain(this.getTarget(), this.chainPoints);
+        newCurrentChain.prevChain = currentChain;
+        newCurrentChain.intercepting = methodProxy;
+        return CURRENT_INTERCEPTOR_CHAIN.callWith(newCurrentChain, () -> newCurrentChain.proceed(methodProxy));
     }
 
     public Object proceed(MethodProxy methodProxy) throws Throwable {

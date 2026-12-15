@@ -15,7 +15,7 @@ public class HttpTest {
                 .setRequestExecutor(ReactiveHttpClientHttpRequestExecutor.INSTANCE);
     }
 
-    @Test
+//    @Test
     public void test() {
         String body = new ReactiveApis()
                 .requestPath("https://www.baidu.com/s")

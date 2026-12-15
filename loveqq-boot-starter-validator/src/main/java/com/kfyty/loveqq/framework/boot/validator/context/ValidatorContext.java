@@ -1,6 +1,7 @@
 package com.kfyty.loveqq.framework.boot.validator.context;
 
 import com.kfyty.loveqq.framework.boot.validator.agent.ValidatorValueContextInstrumentation;
+import com.kfyty.loveqq.framework.core.lang.ScopedLocal;
 import jakarta.validation.Validator;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,7 +25,7 @@ public abstract class ValidatorContext {
     private static Validator validator;
 
     /**
-     * 当前校验值上下文，由 javaagent 注入
+     * 当前校验值上下文，由 javaagent 注入，所以也不能替换为 {@link ScopedLocal}
      *
      * @see ValueContext
      * @see ValidatorValueContextInstrumentation

@@ -17,11 +17,6 @@ public class DataSourceAspect {
 
     @Around("@annotation(dataSource)")
     public Object around(ProceedingJoinPoint pjp, DataSource dataSource) throws Throwable {
-        Object prev = ThreadLocalRoutingDataSource.setCurrentDataSource(dataSource.value());
-        try {
-            return pjp.proceed();
-        } finally {
-            ThreadLocalRoutingDataSource.setCurrentDataSource(prev);
-        }
+        return ThreadLocalRoutingDataSource.proceedOnDataSource(dataSource.value(), pjp::proceed);
     }
 }

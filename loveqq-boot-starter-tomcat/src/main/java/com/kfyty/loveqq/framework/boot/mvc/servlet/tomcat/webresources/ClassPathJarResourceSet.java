@@ -51,9 +51,7 @@ public class ClassPathJarResourceSet extends JarResourceSet {
                 if (url != null) {
                     URLConnection urlConnection = url.openConnection();
                     if (urlConnection instanceof JarURLConnection connection) {
-                        if (Thread.currentThread() instanceof ContextRefreshThread) {
-                            urlConnection.setUseCaches(false);
-                        }
+                        urlConnection.setUseCaches(false);
                         archiveEntry = connection.getJarEntry();
                         JAR_FILE.set(connection.getJarFile());
                     }

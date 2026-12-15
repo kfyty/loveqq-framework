@@ -12,6 +12,7 @@ import com.kfyty.loveqq.framework.core.generic.Generic;
 import com.kfyty.loveqq.framework.core.generic.QualifierGeneric;
 import com.kfyty.loveqq.framework.core.generic.SimpleGeneric;
 import com.kfyty.loveqq.framework.core.lang.Lazy;
+import com.kfyty.loveqq.framework.core.lang.ScopedLocal;
 import com.kfyty.loveqq.framework.core.utils.AopUtil;
 import com.kfyty.loveqq.framework.core.utils.BeanUtil;
 import com.kfyty.loveqq.framework.core.utils.CommonUtil;
@@ -59,7 +60,7 @@ public class AutowiredProcessor {
      * 由于作用域代理/懒加载代理等，会导致 {@link Bean} 注解的 bean name 发生变化，此时解析得到的 bean name 是代理后的 bean，返回会导致堆栈溢出，
      * 因此需要设置线程上下文 bean name，当解析与请求的不一致时，能够继续执行到 bean 方法，从而获取到真实的 bean
      */
-    public static final ThreadLocal<String> CURRENT_CREATING_BEAN = new ThreadLocal<>();
+    public static final ScopedLocal<String> CURRENT_CREATING_BEAN = ScopedLocal.create();
 
     /**
      * 正在解析中的 bean name

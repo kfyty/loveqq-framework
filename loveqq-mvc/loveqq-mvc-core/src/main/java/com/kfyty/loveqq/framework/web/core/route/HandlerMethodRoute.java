@@ -126,16 +126,12 @@ public class HandlerMethodRoute implements Route {
 
     @Override
     public Publisher<Pair<MethodParameter, Object>> applyRouteAsync(ServerRequest request, ServerResponse response, AbstractDispatcher<?> dispatcher) {
-        Function<MethodParameter, ?> routeFunction = parameter -> {
-            ServerRequest prevRequest = RequestContextHolder.set(request);
-            ServerResponse prevResponse = ResponseContextHolder.set(response);
-            try {
-                return callWithTraceId(request, () -> ReflectUtil.invokeMethod(this.getController(), this.mappedMethod, parameter.getMethodArgs()));
-            } finally {
-                RequestContextHolder.set(prevRequest);
-                ResponseContextHolder.set(prevResponse);
-            }
-        };
+        Function<MethodParameter, ?> routeFunction = parameter ->
+                RequestContextHolder.callWith(
+                        request,
+                        response,
+                        () -> callWithTraceId(request, () -> ReflectUtil.invokeMethod(this.getController(), this.mappedMethod, parameter.getMethodArgs()))
+                );
 
         return this.prepareMethodParameterAsync(request, response, dispatcher)
                 .zipWhen(mp -> Mono.fromSupplier(() -> routeFunction.apply(mp)))

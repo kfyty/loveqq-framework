@@ -82,17 +82,14 @@ public class DispatcherHandler extends AbstractReactiveDispatcher<DispatcherHand
     }
 
     protected Mono<Pair<MethodParameter, ?>> handleException(ServerRequest request, ServerResponse response, Route route, Throwable throwable) {
-        ServerRequest prevRequest = RequestContextHolder.set(request);
-        ServerResponse prevResponse = ResponseContextHolder.set(response);
-        try {
-            Pair<MethodParameter, Object> handled = super.obtainExceptionHandleValue(request, response, route, throwable);
-            return this.adapterReturnValue(handled.getKey(), handled.getValue(), route, request, response).map(e -> new Pair<>(handled.getKey(), e));
-        } catch (Throwable e) {
-            throw e instanceof ReactiveServerException ? (ReactiveServerException) e : new ReactiveServerException(unwrap(e));
-        } finally {
-            RequestContextHolder.set(prevRequest);
-            ResponseContextHolder.set(prevResponse);
-        }
+        return RequestContextHolder.callWith(request, response, () -> {
+            try {
+                Pair<MethodParameter, Object> handled = super.obtainExceptionHandleValue(request, response, route, throwable);
+                return this.adapterReturnValue(handled.getKey(), handled.getValue(), route, request, response).map(e -> new Pair<>(handled.getKey(), e));
+            } catch (Throwable e) {
+                throw e instanceof ReactiveServerException ? (ReactiveServerException) e : new ReactiveServerException(unwrap(e));
+            }
+        });
     }
 
     @Override

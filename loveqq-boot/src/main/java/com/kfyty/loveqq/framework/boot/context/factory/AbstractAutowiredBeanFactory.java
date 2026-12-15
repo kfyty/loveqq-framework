@@ -8,6 +8,7 @@ import com.kfyty.loveqq.framework.core.autoconfig.beans.BeanDefinition;
 import com.kfyty.loveqq.framework.core.autoconfig.beans.ConditionalBeanDefinition;
 import com.kfyty.loveqq.framework.core.autoconfig.beans.FactoryBeanDefinition;
 import com.kfyty.loveqq.framework.core.autoconfig.beans.MethodBeanDefinition;
+import com.kfyty.loveqq.framework.core.autoconfig.beans.autowired.AutowiredProcessor;
 import com.kfyty.loveqq.framework.core.autoconfig.condition.ConditionContext;
 import com.kfyty.loveqq.framework.core.autoconfig.condition.annotation.Conditional;
 import com.kfyty.loveqq.framework.core.exception.BeansException;
@@ -15,6 +16,7 @@ import com.kfyty.loveqq.framework.core.support.Pair;
 import com.kfyty.loveqq.framework.core.utils.AnnotationUtil;
 import com.kfyty.loveqq.framework.core.utils.BeanUtil;
 import com.kfyty.loveqq.framework.core.utils.CommonUtil;
+import com.kfyty.loveqq.framework.core.utils.ExceptionUtil;
 import com.kfyty.loveqq.framework.core.utils.ReflectUtil;
 
 import java.lang.reflect.Method;
@@ -167,12 +169,10 @@ public abstract class AbstractAutowiredBeanFactory extends AbstractBeanFactory {
 
     @Override
     public Object doCreateBean(BeanDefinition beanDefinition) {
-        String creatingBean = getCreatingBean();
         try {
-            setCreatingBean(beanDefinition.getBeanName());
-            return beanDefinition.createInstance(this.applicationContext);
-        } finally {
-            setCreatingBean(creatingBean);
+            return AutowiredProcessor.CURRENT_CREATING_BEAN.callWith(beanDefinition.getBeanName(), () -> beanDefinition.createInstance(this.applicationContext));
+        } catch (Throwable e) {
+            throw ExceptionUtil.wrap(e);
         }
     }
 

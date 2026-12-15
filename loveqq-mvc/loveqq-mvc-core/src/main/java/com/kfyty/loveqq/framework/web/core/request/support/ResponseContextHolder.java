@@ -1,5 +1,6 @@
 package com.kfyty.loveqq.framework.web.core.request.support;
 
+import com.kfyty.loveqq.framework.core.lang.ScopedLocal;
 import com.kfyty.loveqq.framework.web.core.http.ServerResponse;
 
 /**
@@ -10,7 +11,7 @@ import com.kfyty.loveqq.framework.web.core.http.ServerResponse;
  * @email kfyty725@hotmail.com
  */
 public class ResponseContextHolder {
-    private static final ThreadLocal<ServerResponse> RESPONSE_LOCAL = new ThreadLocal<>();
+    static final ScopedLocal<ServerResponse> RESPONSE_LOCAL = ScopedLocal.create();
 
     public static ServerResponse get() {
         ServerResponse request = RESPONSE_LOCAL.get();
@@ -18,11 +19,5 @@ public class ResponseContextHolder {
             throw new IllegalStateException("The current thread is not bind to response !");
         }
         return request;
-    }
-
-    public static ServerResponse set(ServerResponse response) {
-        ServerResponse prev = RESPONSE_LOCAL.get();
-        RESPONSE_LOCAL.set(response);
-        return prev;
     }
 }
