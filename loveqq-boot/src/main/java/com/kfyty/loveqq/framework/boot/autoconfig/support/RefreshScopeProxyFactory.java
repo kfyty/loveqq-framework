@@ -40,15 +40,15 @@ public class RefreshScopeProxyFactory implements ScopeProxyFactory {
             PropertyContext propertyContext = refreshedEvent.getSource();
             ApplicationContext applicationContext = propertyContext.getApplicationContext();
             for (Map.Entry<String, Object> entry : cached.entrySet()) {
-                if (entry.getValue() instanceof ScopeRefreshed scopeRefreshed) {
-                    scopeRefreshed.onRefreshed(propertyContext);
-                } else {
-                    this.cache.remove(entry.getKey());
-                    try {
+                try {
+                    if (entry.getValue() instanceof ScopeRefreshed scopeRefreshed) {
+                        scopeRefreshed.onRefreshed(propertyContext);
+                    } else {
+                        this.cache.remove(entry.getKey());
                         applicationContext.destroyBean(entry.getKey(), entry.getValue());
-                    } catch (Throwable e) {
-                        log.error("Refresh bean error: {}", entry.getKey(), e);
                     }
+                } catch (Throwable e) {
+                    log.error("Refresh bean error: {}", entry.getKey(), e);
                 }
             }
         }

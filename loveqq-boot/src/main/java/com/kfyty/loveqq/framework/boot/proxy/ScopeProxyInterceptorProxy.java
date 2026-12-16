@@ -26,9 +26,9 @@ public class ScopeProxyInterceptorProxy implements MethodInterceptorChainPoint, 
 
     @Override
     public Object proceed(MethodProxy methodProxy, MethodInterceptorChain chain) throws Throwable {
-        Object bean = null;
+        final Object bean = this.scopeProxyFactory.getObject(this.beanDefinition, this.beanFactory);
         try {
-            methodProxy.setTarget((bean = this.scopeProxyFactory.getObject(this.beanDefinition, this.beanFactory)));
+            methodProxy.setTarget(bean);
             return chain.proceed(methodProxy);
         } finally {
             if (bean != null) {

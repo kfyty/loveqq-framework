@@ -29,7 +29,7 @@ import static com.kfyty.loveqq.framework.core.lang.ConstantConfig.THREAD_SCOPE_M
  * @email kfyty725@hotmail.com
  */
 @Slf4j
-public class ThreadScopeProxyFactory implements ScopeProxyFactory, InitializingBean, DestroyBean, PropertyContextAware, BeanFactoryAware {
+public class ThreadScopeProxyFactory implements ScopeProxyFactory, InitializingBean, PropertyContextAware, BeanFactoryAware {
     /**
      * 线程状态监听器
      */
@@ -41,19 +41,19 @@ public class ThreadScopeProxyFactory implements ScopeProxyFactory, InitializingB
     protected final ThreadLocal<Map<String, Object>> threadCache;
 
     /**
-     * bean 缓存，存储的是实现了 {@link ScopeRefreshed} 接口的 bean
+     * bean 缓存，仅存储实现了 {@link ScopeRefreshed} 接口的 bean
      */
     protected final Map<String, Object> cache;
-
-    /**
-     * 配置上下文
-     */
-    protected GenericPropertiesContext propertiesContext;
 
     /**
      * bean 工厂
      */
     protected BeanFactory beanFactory;
+
+    /**
+     * 配置上下文
+     */
+    protected GenericPropertiesContext propertiesContext;
 
     public ThreadScopeProxyFactory() {
         this.monitor = new ThreadStateMonitor("thread-scope-state-monitor");
@@ -88,18 +88,11 @@ public class ThreadScopeProxyFactory implements ScopeProxyFactory, InitializingB
         });
     }
 
-    @Override
-    public void destroy() {
-        for (Map.Entry<String, Object> entry : this.cache.entrySet()) {
-            this.beanFactory.destroyBean(entry.getKey(), entry.getValue());
-        }
-    }
-
     protected class ThreadStateMonitor extends SingleThreadTask {
         /**
          * 线程集合
          */
-        protected Map<Thread, Map<String, Object>> threads = new ConcurrentHashMap<>();
+        protected final Map<Thread, Map<String, Object>> threads = new ConcurrentHashMap<>();
 
         /**
          * 添加监听线程
