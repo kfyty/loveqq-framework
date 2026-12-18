@@ -132,7 +132,7 @@ public class GenericTest implements CommandLineRunner {
         }
     }
 
-    @Component
+    @Component(hasConfig = true)
     static class OptionalTest implements CommandLineRunner {
         @Autowired
         private Optional<Dept1> user1Opt;

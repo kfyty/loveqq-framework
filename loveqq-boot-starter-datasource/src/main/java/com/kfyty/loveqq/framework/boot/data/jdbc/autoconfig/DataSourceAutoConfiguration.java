@@ -34,12 +34,12 @@ import java.util.List;
 @ConditionalOnBean(DataSourceProperties.class)
 public class DataSourceAutoConfiguration {
 
-    @Bean
+    @Bean(hasConfig = false, standalone = true)
     public DataSourceAspect defaultDataSourceAspect() {
         return new DataSourceAspect();
     }
 
-    @Component
+    @Component(hasConfig = true)
     @ConditionalOnMissingBean(DataSource.class)
     @ConditionalOnBean(DataSourceAutoConfiguration.class)
     @ConditionalOnProperty(prefix = "k.datasource", value = "type", havingValue = "com.zaxxer.hikari.HikariDataSource")
@@ -48,7 +48,7 @@ public class DataSourceAutoConfiguration {
         private DataSourceProperties dataSourceProperties;
 
         @ConfigurationProperties("k.datasource.hikari")
-        @Bean(destroyMethod = "close", resolveNested = false, independent = true)
+        @Bean(destroyMethod = "close", hasConfig = false, standalone = true)
         public DataSource hikariDataSource() {
             HikariDataSource hikariDataSource = new HikariDataSource();
             hikariDataSource.setUsername(this.dataSourceProperties.getUsername());
@@ -59,7 +59,7 @@ public class DataSourceAutoConfiguration {
         }
     }
 
-    @Component
+    @Component(hasConfig = true)
     @Import(config = DruidDataSourceAutoConfig.DruidServletAutoConfig.class)
     @ConditionalOnMissingBean(DataSource.class)
     @ConditionalOnBean(DataSourceAutoConfiguration.class)
@@ -69,7 +69,7 @@ public class DataSourceAutoConfiguration {
         private DataSourceProperties dataSourceProperties;
 
         @ConfigurationProperties("k.datasource.druid")
-        @Bean(destroyMethod = "close", resolveNested = false, independent = true)
+        @Bean(destroyMethod = "close", hasConfig = false, standalone = true)
         public DataSource druidDataSource(@Autowired(required = false) List<Filter> filters) {
             DruidDataSource druidDataSource = new DruidDataSource();
             druidDataSource.setUsername(this.dataSourceProperties.getUsername());
@@ -80,14 +80,14 @@ public class DataSourceAutoConfiguration {
             return druidDataSource;
         }
 
-        @Component
+        @Component(hasConfig = true)
         @ConditionalOnBean(DruidDataSourceAutoConfig.class)
         @ConditionalOnClass("jakarta.servlet.ServletContext")
         @ConditionalOnProperty(prefix = "k.datasource.druid.statViewServlet", value = "enabled", havingValue = "true")
         static class DruidServletAutoConfig {
 
             @ConditionalOnBean(ServletContext.class)
-            @Bean(resolveNested = false, independent = true)
+            @Bean(hasConfig = false, standalone = true)
             public ServletRegistrationBean statViewServletBean(@Value("${k.datasource.druid.statViewServlet.allow:}") String allow,
                                                                @Value("${k.datasource.druid.statViewServlet.deny:}") String deny,
                                                                @Value("${k.datasource.druid.statViewServlet.remoteAddress:}") String remoteAddress,
@@ -106,7 +106,7 @@ public class DataSourceAutoConfiguration {
         }
     }
 
-    @Component
+    @Component(hasConfig = true)
     @ConditionalOnMissingBean(DataSource.class)
     @ConditionalOnBean(DataSourceAutoConfiguration.class)
     @ConditionalOnProperty(prefix = "k.datasource", value = "type", havingValue = "org.apache.tomcat.jdbc.pool.DataSource")
@@ -115,7 +115,7 @@ public class DataSourceAutoConfiguration {
         private DataSourceProperties dataSourceProperties;
 
         @ConfigurationProperties("k.datasource.tomcat")
-        @Bean(destroyMethod = "close", resolveNested = false, independent = true)
+        @Bean(destroyMethod = "close", hasConfig = false, standalone = true)
         public DataSource tomcatJdbcPoolDataSource() {
             org.apache.tomcat.jdbc.pool.DataSource dataSource = new org.apache.tomcat.jdbc.pool.DataSource();
             dataSource.setUsername(this.dataSourceProperties.getUsername());

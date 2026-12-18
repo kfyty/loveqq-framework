@@ -9,8 +9,8 @@ import org.quartz.JobExecutionException;
 
 import java.lang.reflect.Method;
 
-import static com.kfyty.loveqq.framework.boot.quartz.autoconfig.QuartzAutoConfig.TASK_BEAN_KEY;
-import static com.kfyty.loveqq.framework.boot.quartz.autoconfig.QuartzAutoConfig.TASK_METHOD_KEY;
+import static com.kfyty.loveqq.framework.boot.quartz.autoconfig.QuartzAutoConfiguration.TASK_BEAN_KEY;
+import static com.kfyty.loveqq.framework.boot.quartz.autoconfig.QuartzAutoConfiguration.TASK_METHOD_KEY;
 
 /**
  * 描述: 基于 {@link Scheduled} 注解的任务

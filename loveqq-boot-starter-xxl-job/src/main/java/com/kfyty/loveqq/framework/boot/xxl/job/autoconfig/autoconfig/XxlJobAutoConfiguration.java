@@ -16,11 +16,11 @@ import com.kfyty.loveqq.framework.core.autoconfig.condition.annotation.Condition
  */
 @Configuration
 @ConditionalOnProperty(value = "k.xxl.job.adminAddresses", matchIfNonNull = true)
-public class XxlJobAutoConfig {
+public class XxlJobAutoConfiguration {
 
     @ConditionalOnMissingBean
     @ConfigurationProperties("k.xxl.job")
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public XxlJobBootExecutor xxlJobBootExecutor() {
         return new XxlJobBootExecutor();
     }

@@ -27,7 +27,7 @@ public class RedisCacheAutoConfiguration {
     private Codec codec;
 
     @Primary
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Cache redisCache(RedissonClient redissonClient) {
         if (this.codec == null) {
             return new RedisCache(redissonClient);
@@ -35,7 +35,7 @@ public class RedisCacheAutoConfiguration {
         return new RedisCache(redissonClient, this.codec);
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     @ConditionalOnBean(RedissonReactiveClient.class)
     public ReactiveCache reactiveRedisCache(RedissonReactiveClient redissonReactiveClient) {
         if (this.codec == null) {

@@ -20,18 +20,18 @@ import org.quartz.impl.StdSchedulerFactory;
  */
 @Configuration
 @Import(config = ScheduledAnnotationBeanPostProcessor.class)
-public class QuartzAutoConfig {
+public class QuartzAutoConfiguration {
     public static final String TASK_BEAN_KEY = "__TASK_BEAN_KEY__";
     public static final String TASK_METHOD_KEY = "__TASK_METHOD_KEY__";
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public SchedulerFactory schedulerFactory() {
         return new StdSchedulerFactory();
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Scheduler scheduler(SchedulerFactory schedulerFactory) {
         try {
             return schedulerFactory.getScheduler();

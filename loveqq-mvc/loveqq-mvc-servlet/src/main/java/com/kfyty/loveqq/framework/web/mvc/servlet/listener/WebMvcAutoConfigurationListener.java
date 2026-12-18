@@ -13,11 +13,11 @@ import com.kfyty.loveqq.framework.core.utils.AnnotationUtil;
 import com.kfyty.loveqq.framework.core.utils.IOUtil;
 import com.kfyty.loveqq.framework.core.utils.ReflectUtil;
 import com.kfyty.loveqq.framework.web.core.WebServer;
-import com.kfyty.loveqq.framework.web.core.autoconfig.WebMvcAutoConfig;
+import com.kfyty.loveqq.framework.web.core.autoconfig.WebMvcAutoConfiguration;
 import com.kfyty.loveqq.framework.web.core.autoconfig.WebServerProperties;
 import com.kfyty.loveqq.framework.web.mvc.servlet.DispatcherServlet;
 import com.kfyty.loveqq.framework.web.mvc.servlet.ServletWebServer;
-import com.kfyty.loveqq.framework.web.mvc.servlet.autoconfig.WebServletMvcAutoConfig;
+import com.kfyty.loveqq.framework.web.mvc.servlet.autoconfig.WebServletMvcAutoConfiguration;
 import jakarta.servlet.MultipartConfigElement;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
@@ -38,7 +38,7 @@ import static com.kfyty.loveqq.framework.core.utils.CommonUtil.EMPTY_STRING_ARRA
 @Component
 @EnableAutoConfiguration
 @ComponentScan(excludeFilter = @ComponentFilter("com.kfyty.loveqq.framework.boot.mvc.servlet.tomcat.autoconfig"))
-public class WebMvcAutoConfigListener extends WebServletMvcAutoConfig implements ServletContextListener, ApplicationContextAware {
+public class WebMvcAutoConfigurationListener extends WebServletMvcAutoConfiguration implements ServletContextListener, ApplicationContextAware {
     /**
      * ioc 容器启动类
      */
@@ -75,10 +75,10 @@ public class WebMvcAutoConfigListener extends WebServletMvcAutoConfig implements
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
-        synchronized (WebMvcAutoConfigListener.class) {
+        synchronized (WebMvcAutoConfigurationListener.class) {
             if (this.applicationContext == null) {
                 this.configScanBasePackage(sce.getServletContext());
-                this.applicationContext = this.launch(WebMvcAutoConfigListener.class);
+                this.applicationContext = this.launch(WebMvcAutoConfigurationListener.class);
             }
             sce.getServletContext().setAttribute(BEAN_FACTORY_SERVLET_CONTEXT_ATTRIBUTE, Objects.requireNonNull(this.applicationContext));
         }
@@ -86,7 +86,7 @@ public class WebMvcAutoConfigListener extends WebServletMvcAutoConfig implements
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
-        synchronized (WebMvcAutoConfigListener.class) {
+        synchronized (WebMvcAutoConfigurationListener.class) {
             if (this.applicationContext != null) {
                 IOUtil.close(this.applicationContext);
                 sce.getServletContext().removeAttribute(BEAN_FACTORY_SERVLET_CONTEXT_ATTRIBUTE);
@@ -99,8 +99,8 @@ public class WebMvcAutoConfigListener extends WebServletMvcAutoConfig implements
      */
     @Bean
     @ConditionalOnMissingBean(WebServer.class)
-    public WebMvcAutoConfig tomcatWebMvcAutoConfig() {
-        return new WebMvcAutoConfig();
+    public WebMvcAutoConfiguration tomcatWebMvcAutoConfig() {
+        return new WebMvcAutoConfiguration();
     }
 
     /**

@@ -23,8 +23,8 @@ import java.util.List;
  * @date 2022/4/23 11:06
  * @email kfyty725@hotmail.com
  */
-@Component
 @EventListener
+@Component(hasConfig = true)
 public class ConditionTest implements CommandLineRunner {
     private boolean isOverride;
 
@@ -103,7 +103,7 @@ class AA implements Inter {}
 @ConditionalOnMissingBean(BB.class)
 class BB implements Inter {}
 
-@Component
+@Component(hasConfig = true)
 @ConditionalOnBean(BB.class)
 class CC implements Inter {
 

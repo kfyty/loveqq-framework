@@ -15,6 +15,7 @@
 详情请点击 [loveqq-boot-starter-tomcat 模块 README.md.](./../../loveqq-boot-starter-tomcat/README.md)
 
 ### 嵌入 tomcat 配置
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://xmlns.jcp.org/xml/ns/javaee"
@@ -25,7 +26,8 @@
     </welcome-file-list>
 
     <listener>
-        <listener-class>com.kfyty.loveqq.framework.web.mvc.servlet.listener.WebMvcAutoConfigListener</listener-class>
+        <listener-class>com.kfyty.loveqq.framework.web.mvc.servlet.listener.WebMvcAutoConfigurationListener
+        </listener-class>
     </listener>
 
     <context-param>

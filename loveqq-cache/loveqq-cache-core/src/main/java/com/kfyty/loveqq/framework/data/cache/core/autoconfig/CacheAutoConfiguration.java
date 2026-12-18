@@ -30,18 +30,18 @@ import static com.kfyty.loveqq.framework.core.lang.ConstantConfig.DEFAULT_SCHEDU
 public class CacheAutoConfiguration {
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public ReactiveCache defaultReactiveCache(@Autowired(DEFAULT_SCHEDULED_THREAD_POOL_EXECUTOR) ScheduledExecutorService executorService) {
         return new DefaultReactiveCache(executorService);
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public CacheKeyFactory cacheKeyFactory() {
         return new DefaultCacheKeyFactory();
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public CacheInterceptorProxy cacheInterceptorProxy(PropertyContext propertyContext,
                                                        Cache cache,
                                                        CacheKeyFactory cacheKeyFactory,
@@ -49,7 +49,7 @@ public class CacheAutoConfiguration {
         return new CacheInterceptorProxy(propertyContext, cache, cacheKeyFactory, executorService);
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public ReactiveCacheInterceptorProxy reactiveCacheInterceptorProxy(PropertyContext propertyContext,
                                                                        ReactiveCache cache,
                                                                        CacheKeyFactory cacheKeyFactory,

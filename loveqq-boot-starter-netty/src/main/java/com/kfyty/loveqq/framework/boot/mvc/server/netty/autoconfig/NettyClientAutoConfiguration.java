@@ -5,6 +5,7 @@ import com.kfyty.loveqq.framework.boot.mvc.server.netty.socket.OioBasedLoopResou
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Autowired;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Bean;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Component;
+import com.kfyty.loveqq.framework.core.autoconfig.annotation.Configuration;
 import com.kfyty.loveqq.framework.core.utils.CommonUtil;
 import reactor.netty.http.HttpProtocol;
 import reactor.netty.http.client.HttpClient;
@@ -17,8 +18,8 @@ import reactor.netty.resources.ConnectionProvider;
  * @date 2024/9/28 20:18
  * @email kfyty725@hotmail.com
  */
-@Component
-public class NettyClientAutoConfig {
+@Configuration
+public class NettyClientAutoConfiguration {
     /**
      * {@link HttpClient} 构建器配置
      *
@@ -26,7 +27,7 @@ public class NettyClientAutoConfig {
      * @param connectionProvider 连接提供者
      * @return 构建器
      */
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public HttpClientBuilder reactorHttpClientBuilder(@Autowired(required = false) NettyProperties nettyProperties,
                                                       @Autowired(required = false) ConnectionProvider connectionProvider) {
         final HttpClientBuilder builder = connectionProvider == null ? HttpClientBuilder.builder() : HttpClientBuilder.builder(connectionProvider);
@@ -42,7 +43,7 @@ public class NettyClientAutoConfig {
      * @param builder 构建器
      * @return {@link HttpClient}
      */
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public HttpClient reactorHttpClient(HttpClientBuilder builder) {
         return builder.build();
     }

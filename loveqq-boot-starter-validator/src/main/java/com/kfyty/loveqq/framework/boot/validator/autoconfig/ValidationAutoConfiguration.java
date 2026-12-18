@@ -39,13 +39,13 @@ public class ValidationAutoConfiguration implements ApplicationListener<ContextR
     private boolean isProxyValidator;
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public jakarta.validation.Configuration<?> validatorConfiguration() {
         return Validation.byDefaultProvider().configure();
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public ValidatorFactory validatorFactory(jakarta.validation.Configuration<?> configure, @Autowired(required = false) I18nResourceBundle i18nResourceBundle) {
         // 配置国际化
         if (i18nResourceBundle != null) {
@@ -59,7 +59,7 @@ public class ValidationAutoConfiguration implements ApplicationListener<ContextR
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Validator validator(ValidatorFactory validatorFactory) {
         Validator validator = validatorFactory.getValidator();
         return this.isProxyValidator ? this.createValidatorProxy(validator) : validator;

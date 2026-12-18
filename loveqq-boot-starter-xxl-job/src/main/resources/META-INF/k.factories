@@ -1,1 +1,1 @@
-com.kfyty.loveqq.framework.core.autoconfig.annotation.EnableAutoConfiguration=com.kfyty.loveqq.framework.boot.xxl.job.autoconfig.autoconfig.XxlJobAutoConfig
+com.kfyty.loveqq.framework.core.autoconfig.annotation.EnableAutoConfiguration=com.kfyty.loveqq.framework.boot.xxl.job.autoconfig.autoconfig.XxlJobAutoConfiguration

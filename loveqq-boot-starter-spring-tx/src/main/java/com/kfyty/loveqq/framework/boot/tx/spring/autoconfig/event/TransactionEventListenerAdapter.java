@@ -18,7 +18,6 @@ import lombok.RequiredArgsConstructor;
  * @date 2021/6/21 16:45
  * @email kfyty725@hotmail.com
  */
-@Component
 public class TransactionEventListenerAdapter implements EventListenerAdapter {
 
     @Override

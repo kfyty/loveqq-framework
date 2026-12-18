@@ -22,7 +22,7 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 @ConditionalOnWebApplication(ConditionalOnWebApplication.WebApplicationType.SERVLET)
 public class ServletApplicationThymeleafAutoConfiguration {
 
-    @Bean
+    @Bean(hasConfig = false, standalone = true)
     public BeanCustomizer<DispatcherServlet> servletThymeleafViewPrefixSufixBeanCustomizer(ThymeleafProperties thymeleafProperties) {
         return e -> {
             e.setPrefix(thymeleafProperties.getPrefix());
@@ -30,12 +30,12 @@ public class ServletApplicationThymeleafAutoConfiguration {
         };
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     public HandlerMethodReturnValueProcessor servletThymeleafViewHandlerMethodReturnValueProcessor() {
         return new ThymeleafViewHandlerMethodReturnValueProcessor();
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public IWebApplication servletWebApplication(ServletContext servletContext) {
         return JakartaServletWebApplication.buildApplication(servletContext);
     }

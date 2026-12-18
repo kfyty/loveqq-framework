@@ -3,6 +3,8 @@ package com.kfyty.loveqq.framework.core.autoconfig.beans;
 import com.kfyty.loveqq.framework.core.autoconfig.ApplicationContext;
 import com.kfyty.loveqq.framework.core.autoconfig.BeanFactoryPreProcessor;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Autowired;
+import com.kfyty.loveqq.framework.core.autoconfig.annotation.Bean;
+import com.kfyty.loveqq.framework.core.autoconfig.annotation.Component;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Lazy;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Primary;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Scope;
@@ -389,6 +391,18 @@ public class GenericBeanDefinition implements BeanDefinition {
             constructorArgs.add(new Pair<>(parameter.getType(), resolveBean));
         }
         return constructorArgs;
+    }
+
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    public static boolean hasConfig(BeanDefinition beanDefinition) {
+        if (beanDefinition instanceof ConditionalBeanDefinition cbd) {
+            return hasConfig(cbd.getBeanDefinition());
+        }
+        if (beanDefinition instanceof MethodBeanDefinition mbd) {
+            return AnnotationUtil.findAnnotation(mbd.getBeanMethod(), Bean.class).hasConfig();
+        }
+        Component component = AnnotationUtil.findAnnotation(beanDefinition.getBeanType(), Component.class);
+        return component == null || component.hasConfig();
     }
 
     public static Object resolvePlaceholderValue(String value, boolean bind, Type targetType) {

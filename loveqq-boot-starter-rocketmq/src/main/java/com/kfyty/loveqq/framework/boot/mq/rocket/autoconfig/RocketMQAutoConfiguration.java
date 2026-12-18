@@ -30,7 +30,7 @@ public class RocketMQAutoConfiguration {
     @Autowired(required = false)
     private TransactionChecker transactionChecker;
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public ClientConfiguration clientConfiguration() {
         ClientConfigurationBuilder configurationBuilder = ClientConfiguration.newBuilder()
                 .setEndpoints(this.rocketMQProperties.getEndpoints())
@@ -48,12 +48,12 @@ public class RocketMQAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public ClientServiceProvider clientServiceProvider() {
         return ClientServiceProvider.loadService();
     }
 
-    @Bean(destroyMethod = "close", resolveNested = false, independent = true)
+    @Bean(destroyMethod = "close", hasConfig = false, standalone = true)
     public RocketMQProducer rocketMQProducer(ClientConfiguration clientConfiguration, ClientServiceProvider provider) throws Exception {
         ProducerBuilder producerBuilder = provider.newProducerBuilder();
         producerBuilder.setClientConfiguration(clientConfiguration);

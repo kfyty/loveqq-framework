@@ -19,32 +19,32 @@ import com.kfyty.loveqq.framework.core.autoconfig.condition.annotation.Condition
  */
 @Configuration
 public class ScopeProxyFactoryAutoConfig {
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean(name = "scopeProxyFactory")
     public DefaultScopeProxyFactory scopeProxyFactory() {
         return new DefaultScopeProxyFactory();
     }
 
     @ConditionalOnMissingBean
-    @Bean(BeanDefinition.SCOPE_SINGLETON)
+    @Bean(value = BeanDefinition.SCOPE_SINGLETON, hasConfig = false)
     public SingletonScopeProxyFactory singletonScopeProxyFactory() {
         return new SingletonScopeProxyFactory();
     }
 
     @ConditionalOnMissingBean
-    @Bean(BeanDefinition.SCOPE_PROTOTYPE)
+    @Bean(value = BeanDefinition.SCOPE_PROTOTYPE, hasConfig = false)
     public PrototypeScopeProxyFactory prototypeScopeProxyFactory() {
         return new PrototypeScopeProxyFactory();
     }
 
     @ConditionalOnMissingBean
-    @Bean(BeanDefinition.SCOPE_REFRESH)
+    @Bean(value = BeanDefinition.SCOPE_REFRESH, hasConfig = false)
     public RefreshScopeProxyFactory refreshScopeProxyFactory() {
         return new RefreshScopeProxyFactory();
     }
 
     @ConditionalOnMissingBean
-    @Bean(BeanDefinition.SCOPE_THREAD)
+    @Bean(value = BeanDefinition.SCOPE_THREAD, hasConfig = false)
     public ThreadScopeProxyFactory threadScopeProxyFactory() {
         return new ThreadScopeProxyFactory();
     }

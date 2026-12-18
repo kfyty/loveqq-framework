@@ -23,7 +23,7 @@ import jakarta.websocket.server.ServerEndpoint;
 @Configuration
 @ConditionalOnBean(ServletContext.class)
 @ComponentScan(includeFilter = @ComponentFilter(annotations = ServerEndpoint.class))
-public class WebServletSocketAutoConfig implements ContextAfterRefreshed, BeanFactoryAware {
+public class WebServletSocketAutoConfiguration implements ContextAfterRefreshed, BeanFactoryAware {
     private BeanFactory beanFactory;
 
     @Override
@@ -31,7 +31,7 @@ public class WebServletSocketAutoConfig implements ContextAfterRefreshed, BeanFa
         this.beanFactory = beanFactory;
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public ServerEndpointExporter serverEndpointExporter(ServletContext servletContext) {
         return new ServerEndpointExporter(servletContext);
     }

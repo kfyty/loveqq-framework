@@ -1,5 +1,7 @@
 package com.kfyty.loveqq.framework.core.autoconfig.annotation;
 
+import com.kfyty.loveqq.framework.core.lang.annotation.AliasFor;
+
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -22,5 +24,14 @@ public @interface Import {
      *
      * @return 自动配置 class
      */
+    @AliasFor(value = "config")
+    Class<?>[] value() default {};
+
+    /**
+     * 要导入的配置
+     *
+     * @return 自动配置 class
+     */
+    @AliasFor(value = "value")
     Class<?>[] config() default {};
 }

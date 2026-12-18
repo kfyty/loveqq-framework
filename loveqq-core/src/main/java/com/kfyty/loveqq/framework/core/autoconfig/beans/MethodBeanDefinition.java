@@ -127,16 +127,7 @@ public class MethodBeanDefinition extends GenericBeanDefinition {
         return this.arguments;
     }
 
-    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public static boolean isResolveNested(BeanDefinition beanDefinition) {
-        Method method = beanDefinition.getBeanMethod();
-        if (method == null) {
-            return true;
-        }
-        return AnnotationUtil.findAnnotation(beanDefinition.getBeanMethod(), Bean.class).resolveNested();
-    }
-
-    public static boolean isIgnoredAutowired(BeanDefinition beanDefinition) {
+    public static boolean isSkipAutowired(BeanDefinition beanDefinition) {
         if (beanDefinition == null) {
             return false;
         }
@@ -147,6 +138,6 @@ public class MethodBeanDefinition extends GenericBeanDefinition {
             return false;
         }
 
-        return AnnotationUtil.findAnnotation(beanDefinition.getBeanMethod(), Bean.class).independent();
+        return AnnotationUtil.findAnnotation(beanDefinition.getBeanMethod(), Bean.class).standalone();
     }
 }

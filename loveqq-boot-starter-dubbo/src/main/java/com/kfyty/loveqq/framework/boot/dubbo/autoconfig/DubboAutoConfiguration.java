@@ -35,7 +35,7 @@ public class DubboAutoConfiguration implements ContextOnRefresh {
     @Autowired
     private DubboProperties dubboProperties;
 
-    @Bean(destroyMethod = "stop", resolveNested = false, independent = true)
+    @Bean(destroyMethod = "stop", hasConfig = false, standalone = true)
     public DubboBootstrap dubboBootstrap() {
         DubboBootstrap dubboBootstrap = DubboBootstrap.newInstance(FrameworkModel.defaultModel())
                 .application(this.dubboProperties.getApplication())

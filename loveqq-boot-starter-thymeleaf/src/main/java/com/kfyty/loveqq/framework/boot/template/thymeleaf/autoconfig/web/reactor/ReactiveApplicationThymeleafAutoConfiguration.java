@@ -19,7 +19,7 @@ import org.thymeleaf.web.IWebApplication;
 @ConditionalOnWebApplication(ConditionalOnWebApplication.WebApplicationType.REACTOR)
 public class ReactiveApplicationThymeleafAutoConfiguration {
 
-    @Bean
+    @Bean(hasConfig = false, standalone = true)
     public BeanCustomizer<DispatcherHandler> serverThymeleafViewPrefixSufixBeanCustomizer(ThymeleafProperties thymeleafProperties) {
         return e -> {
             e.setPrefix(thymeleafProperties.getPrefix());
@@ -27,12 +27,12 @@ public class ReactiveApplicationThymeleafAutoConfiguration {
         };
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     public ThymeleafViewHandlerMethodReturnValueProcessor serverThymeleafViewHandlerMethodReturnValueProcessor() {
         return new ThymeleafViewHandlerMethodReturnValueProcessor();
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public IWebApplication servletWebApplication() {
         return new ReactiveWebApplication();
     }

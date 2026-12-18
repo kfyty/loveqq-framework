@@ -45,7 +45,7 @@ public class AutoGenerateAutoConfig {
     private SqlSessionProxyFactory sqlSessionProxyFactory;
 
     @Lazy
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public QueryInterceptor fieldStructInfoInterceptor() {
         return new FieldStructInfoInterceptor();
     }

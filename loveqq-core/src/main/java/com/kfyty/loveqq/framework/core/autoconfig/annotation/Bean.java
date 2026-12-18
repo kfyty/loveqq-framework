@@ -1,5 +1,7 @@
 package com.kfyty.loveqq.framework.core.autoconfig.annotation;
 
+import com.kfyty.loveqq.framework.core.autoconfig.beans.BeanDefinition;
+
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -41,18 +43,22 @@ public @interface Bean {
     String destroyMethod() default "";
 
     /**
-     * 返回是否需要解析嵌套的 {@link com.kfyty.loveqq.framework.core.autoconfig.beans.BeanDefinition}
+     * 表示该 bean 是否仍然是一个配置 bean
+     * <p>
      * 返回 false 时，将不再解析返回组件中可能的嵌套的 {@link Bean}，精确设置该值可提升应用启动性能
+     * </p>
      *
      * @return true/false
      */
-    boolean resolveNested() default true;
+    boolean hasConfig() default true;
 
     /**
-     * 返回是否是一个完全独立的 bean，即不依赖其他 bean 的 bean
+     * 返回是否是一个单机独立的 bean，即不依赖其他 bean 的 bean
+     * <p>
      * 此时不会进行依赖注入，精确设置该值可提升应用启动性能
+     * </p>
      *
      * @return true/false
      */
-    boolean independent() default false;
+    boolean standalone() default false;
 }

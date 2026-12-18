@@ -24,7 +24,7 @@ import java.util.Properties;
 @ConditionalOnBean(NacosConfigProperties.class)
 public class NacosConfigAutoConfiguration {
 
-    @Bean(destroyMethod = "shutDown", resolveNested = false, independent = true)
+    @Bean(destroyMethod = "shutDown", hasConfig = false, standalone = true)
     public ConfigService nacosConfigService(NacosConfigProperties configProperties) throws NacosException {
         Properties properties = new Properties();
         properties.put(PropertyKeyConst.SERVER_ADDR, configProperties.getServerAddr());
@@ -65,12 +65,12 @@ public class NacosConfigAutoConfiguration {
         return NacosFactory.createConfigService(properties);
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     public NacosPropertyLoaderBeanPostProcessor nacosPropertyLoaderBeanPostProcessor() {
         return new NacosPropertyLoaderBeanPostProcessor();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean
     public Listener nacosConfigListener() {
         return new NacosConfigListener();

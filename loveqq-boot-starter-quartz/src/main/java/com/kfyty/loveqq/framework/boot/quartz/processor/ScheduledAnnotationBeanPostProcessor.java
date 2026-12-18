@@ -35,8 +35,8 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.TimeZone;
 
-import static com.kfyty.loveqq.framework.boot.quartz.autoconfig.QuartzAutoConfig.TASK_BEAN_KEY;
-import static com.kfyty.loveqq.framework.boot.quartz.autoconfig.QuartzAutoConfig.TASK_METHOD_KEY;
+import static com.kfyty.loveqq.framework.boot.quartz.autoconfig.QuartzAutoConfiguration.TASK_BEAN_KEY;
+import static com.kfyty.loveqq.framework.boot.quartz.autoconfig.QuartzAutoConfiguration.TASK_METHOD_KEY;
 import static org.quartz.CronScheduleBuilder.cronSchedule;
 import static org.quartz.SimpleScheduleBuilder.simpleSchedule;
 

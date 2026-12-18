@@ -17,12 +17,12 @@ import com.kfyty.loveqq.framework.core.autoconfig.condition.annotation.Condition
 @ConditionalOnBean(NacosDiscoveryProperties.class)
 public class NacosDiscoveryAutoConfiguration {
 
-    @Bean
+    @Bean(hasConfig = false)
     public NacosDiscoveryRegisterService nacosDiscoveryRegisterService() {
         return new NacosDiscoveryRegisterService();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnClass("com.kfyty.loveqq.framework.cloud.bootstrap.event.ServerEvent")
     public NacosNamingEventListener serviceChangedEventListener() {
         return new NacosNamingEventListener();

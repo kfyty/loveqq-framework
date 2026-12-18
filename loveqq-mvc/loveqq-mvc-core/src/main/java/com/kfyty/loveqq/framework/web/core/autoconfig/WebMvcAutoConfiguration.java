@@ -46,8 +46,8 @@ import static com.kfyty.loveqq.framework.web.core.route.GatewayRoute.DEFAULT_WEB
  */
 @Configuration
 @ConditionalOnBean(WebServer.class)
-@Import(config = {WebServerProperties.class, GatewayRouteProperties.class, WebMvcAutoConfig.GatewayRouteRefreshEventListener.class})
-public class WebMvcAutoConfig implements ContextAfterRefreshed {
+@Import(config = {WebServerProperties.class, GatewayRouteProperties.class, WebMvcAutoConfiguration.GatewayRouteRefreshEventListener.class})
+public class WebMvcAutoConfiguration implements ContextAfterRefreshed {
 
     @Bean
     @ConfigurationProperties("k.mvc.cors")
@@ -132,7 +132,7 @@ public class WebMvcAutoConfig implements ContextAfterRefreshed {
             ApplicationContext applicationContext = event.getSource().getApplicationContext();
             RouteRegistry routeRegistry = applicationContext.getBean(RouteRegistry.class);
             routeRegistry.removeRoute(r -> r instanceof GatewayRoute);
-            WebMvcAutoConfig.this.registryGatewayRoute(applicationContext);
+            WebMvcAutoConfiguration.this.registryGatewayRoute(applicationContext);
         }
     }
 }

@@ -1,7 +1,7 @@
 com.kfyty.loveqq.framework.core.autoconfig.annotation.EnableAutoConfiguration=\
     com.kfyty.loveqq.framework.web.mvc.servlet.filter.RequestResponseContextHolderFilter,\
-    com.kfyty.loveqq.framework.web.mvc.servlet.autoconfig.WebServletMvcAutoConfig,\
-    com.kfyty.loveqq.framework.web.mvc.servlet.autoconfig.WebServletSocketAutoConfig,\
+    com.kfyty.loveqq.framework.web.mvc.servlet.autoconfig.WebServletMvcAutoConfiguration,\
+    com.kfyty.loveqq.framework.web.mvc.servlet.autoconfig.WebServletSocketAutoConfiguration,\
     com.kfyty.loveqq.framework.web.mvc.servlet.request.resolver.ViewForwardHandlerMethodReturnValueProcessor,\
     com.kfyty.loveqq.framework.web.mvc.servlet.request.resolver.TextResponseBodyHandlerMethodReturnValueProcessor,\
     com.kfyty.loveqq.framework.web.mvc.servlet.request.resolver.JSONResponseBodyHandlerMethodReturnValueProcessor,\

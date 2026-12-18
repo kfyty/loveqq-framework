@@ -28,7 +28,7 @@ import javax.sql.DataSource;
 public class DataSourceTransactionAutoConfiguration {
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public PlatformTransactionManager dataSourceTransactionManager(DataSource dataSource) {
         return new DataSourceTransactionManager(dataSource);
     }
@@ -38,13 +38,13 @@ public class DataSourceTransactionAutoConfiguration {
         return new TransactionEventListenerAdapter();
     }
 
-    @Bean
+    @Bean(hasConfig = false, standalone = true)
     @ConditionalOnMissingBean(name = "transactionInterceptorAdvisor")
     public Advisor transactionInterceptorAdvisor(BeanFactory beanFactory) {
         return new AnnotationPointcutAdvisor(Transactional.class, new TransactionalInterceptorProxy(beanFactory));
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public TransactionTemplate transactionTemplate(PlatformTransactionManager platformTransactionManager) {
         return new TransactionTemplate(platformTransactionManager);
     }

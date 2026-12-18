@@ -29,7 +29,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.kfyty.loveqq.framework.core.autoconfig.beans.MethodBeanDefinition.isIgnoredAutowired;
+import static com.kfyty.loveqq.framework.core.autoconfig.beans.MethodBeanDefinition.isSkipAutowired;
 import static com.kfyty.loveqq.framework.core.utils.AnnotationUtil.hasAnnotation;
 import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
@@ -77,7 +77,7 @@ public class DefaultAutowiredCapableSupport implements ApplicationContextAware, 
 
         this.autowiredPropertyValues(beanDefinition == null ? emptyList() : beanDefinition.getPropertyValues(), target, bean);
 
-        this.autowiredBeanProperty(isIgnoredAutowired(beanDefinition), target, bean);
+        this.autowiredBeanProperty(isSkipAutowired(beanDefinition), target, bean);
     }
 
     protected BeanDefinition preprocess(String beanName, Object bean) {

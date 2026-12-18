@@ -33,28 +33,28 @@ import static com.kfyty.loveqq.framework.data.korm.autoconfig.SqlSessionProxyFac
 public class KormAutoConfig implements ImportBeanDefinition {
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public DynamicProvider<?> dynamicProvider() {
         return new EnjoyDynamicProvider().setEngine(Engine.createIfAbsent("dynamicProvider", e -> {}));
     }
 
-    @Bean(value = TRANSACTION_FACTORY_BEAN_NAME, resolveNested = false, independent = true)
+    @Bean(value = TRANSACTION_FACTORY_BEAN_NAME, hasConfig = false, standalone = true)
     @ConditionalOnMissingBean(name = TRANSACTION_FACTORY_BEAN_NAME)
     public Supplier<Transaction> jdbcTransactionFactory(DataSource dataSource) {
         return () -> new ManagedJdbcTransaction(dataSource);
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public IfInternalInterceptor ifInternalInterceptor() {
         return new IfInternalInterceptor();
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public SubQueryInternalInterceptor subQueryInternalInterceptor() {
         return new SubQueryInternalInterceptor();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean
     public SqlSessionProxyFactoryBean sqlSessionProxyFactory() {
         return new SqlSessionProxyFactoryBean();

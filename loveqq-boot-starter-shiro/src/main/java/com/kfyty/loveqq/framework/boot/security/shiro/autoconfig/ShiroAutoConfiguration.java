@@ -64,17 +64,17 @@ public class ShiroAutoConfiguration {
     @Autowired(required = false)
     protected PermissionResolver permissionResolver;
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public EventBus eventBus() {
         return new DefaultEventBus();
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public SessionStorageEvaluator sessionStorageEvaluator() {
         return new DefaultSessionStorageEvaluator();
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     protected RememberMeManager defaultRememberMeManager() {
         CookieRememberMeManager cookieRememberMeManager = new CookieRememberMeManager();
         cookieRememberMeManager.setCookie(this.shiroProperties.rememberMeCookieTemplate());
@@ -82,13 +82,13 @@ public class ShiroAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public ShiroFilterConfiguration defaultFilterConfiguration() {
         return new ShiroFilterConfiguration();
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public SubjectDAO defaultSubjectDAO(SessionStorageEvaluator sessionStorageEvaluator) {
         DefaultSubjectDAO subjectDAO = new DefaultSubjectDAO();
         subjectDAO.setSessionStorageEvaluator(sessionStorageEvaluator);
@@ -96,31 +96,31 @@ public class ShiroAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public SubjectFactory defaultSubjectFactory() {
         return new DefaultSubjectFactory();
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public SessionDAO defaultSessionDAO() {
         return new MemorySessionDAO();
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public SessionFactory defaultSessionFactory() {
         return new SimpleSessionFactory();
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public AuthenticationStrategy defaultAuthenticationStrategy() {
         return new AtLeastOneSuccessfulStrategy();
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public SessionManager defaultSessionManager(SessionDAO sessionDAO, SessionFactory sessionFactory) {
         DefaultSessionManager sessionManager = new DefaultSessionManager();
         sessionManager.setSessionDAO(sessionDAO);
@@ -130,7 +130,7 @@ public class ShiroAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Authenticator defaultAuthenticator(AuthenticationStrategy authenticationStrategy) {
         ModularRealmAuthenticator authenticator = new ModularRealmAuthenticator();
         authenticator.setAuthenticationStrategy(authenticationStrategy);
@@ -138,7 +138,7 @@ public class ShiroAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Authorizer defaultAuthorizer() {
         ModularRealmAuthorizer authorizer = new ModularRealmAuthorizer();
         if (this.permissionResolver != null) {
@@ -151,13 +151,13 @@ public class ShiroAutoConfiguration {
     }
 
     @ConditionalOnWebApplication
-    @Bean(value = "isWebApplication", resolveNested = false, independent = true)
+    @Bean(value = "isWebApplication", hasConfig = false, standalone = true)
     public Boolean isWebApplication() {
         return true;
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public SecurityManager defaultSecurityManager(SubjectDAO subjectDAO,
                                            SubjectFactory subjectFactory,
                                            Authenticator authenticator,
@@ -180,7 +180,7 @@ public class ShiroAutoConfiguration {
         return securityManager;
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean
     @ConditionalOnWebApplication
     public ShiroFilterFactoryBean defaultShiroFilterFactoryBean() {

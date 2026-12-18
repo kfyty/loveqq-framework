@@ -36,20 +36,20 @@ import java.util.stream.Collectors;
  */
 @Configuration
 @ConditionalOnEnableWebMvc
-public class NettyServerAutoConfig {
+public class NettyServerAutoConfiguration {
     @Autowired
     private ApplicationContext applicationContext;
 
     @Autowired
     private WebServerProperties webServerProperties;
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean
     public ResourceResolver defaultResourceResolver() {
         return new DefaultResourceResolver();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConfigurationProperties("k.mvc.netty")
     public NettyProperties nettyServerProperties(ResourceResolver resourceResolver, @Autowired(required = false) SslProvider sslProvider) {
         NettyProperties config = this.webServerProperties.copy(new NettyProperties());
@@ -60,7 +60,7 @@ public class NettyServerAutoConfig {
     }
 
     @ApplicationScope
-    @Bean(destroyMethod = "stop", resolveNested = false, independent = true)
+    @Bean(destroyMethod = "stop", hasConfig = false, standalone = true)
     public NettyWebServer nettyWebServer(NettyProperties config, DispatcherHandler dispatcherHandler, @Autowired(required = false) List<WebSocketHandler> webSocketHandlers) {
         Map<String, WebSocketHandler> webSocketHandlerMap = webSocketHandlers.stream().collect(Collectors.toMap(WebSocketHandler::getEndPoint, v -> v));
         return new NettyWebServer(config, dispatcherHandler, webSocketHandlerMap);

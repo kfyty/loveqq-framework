@@ -52,7 +52,7 @@ public class ThreadPoolExecutorAutoConfiguration implements InitializingBean, De
      * @return 线程池
      */
     @ApplicationScope
-    @Bean(value = DEFAULT_THREAD_POOL_EXECUTOR, resolveNested = false, independent = true)
+    @Bean(value = DEFAULT_THREAD_POOL_EXECUTOR, hasConfig = false, standalone = true)
     public ExecutorService defaultThreadPoolExecutor() {
         if (CommonUtil.VIRTUAL_THREAD_SUPPORTED) {
             return VirtualThreadExecutorHolder.getInstance();
@@ -75,7 +75,7 @@ public class ThreadPoolExecutorAutoConfiguration implements InitializingBean, De
      * @return 线程池
      */
     @ApplicationScope
-    @Bean(value = DEFAULT_SCHEDULED_THREAD_POOL_EXECUTOR, destroyMethod = "shutdown", resolveNested = false, independent = true)
+    @Bean(value = DEFAULT_SCHEDULED_THREAD_POOL_EXECUTOR, destroyMethod = "shutdown", hasConfig = false, standalone = true)
     public ScheduledExecutorService defaultScheduledThreadPoolExecutor() {
         ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(CPU_CORE, new NamedThreadFactory("default-scheduled-executor"));
         DecorateScheduledExecutorService decorate = new DecorateScheduledExecutorService(executor);

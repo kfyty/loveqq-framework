@@ -34,7 +34,7 @@ import java.util.List;
 @Configuration
 @ConditionalOnBean(ServletWebServer.class)
 @ComponentScan(includeFilter = @ComponentFilter(annotations = {WebFilter.class, WebListener.class, WebServlet.class}))
-public class WebServletMvcAutoConfig {
+public class WebServletMvcAutoConfiguration {
     @Autowired
     private List<RouteMatcher> routeMatchers;
 
@@ -50,7 +50,7 @@ public class WebServletMvcAutoConfig {
     @Autowired(required = false)
     private List<ExceptionHandler> exceptionHandlers;
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public MultipartConfigElement multipartConfig(WebServerProperties serverProperties,
                                                   @Value("${k.mvc.multipart.maxRequestSize:-1}") int maxRequestSize,
                                                   @Value("${k.mvc.multipart.fileSizeThreshold:0}") int fileSizeThreshold) {
@@ -58,7 +58,7 @@ public class WebServletMvcAutoConfig {
         return new MultipartConfigElement(serverProperties.getLocation(), maxSize, maxRequestSize, fileSizeThreshold);
     }
 
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public ServletContext servletContext(ServletWebServer webServer) {
         return webServer.getServletContext();
     }

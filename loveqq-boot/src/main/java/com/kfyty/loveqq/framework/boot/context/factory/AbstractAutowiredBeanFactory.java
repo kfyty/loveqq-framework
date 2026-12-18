@@ -7,6 +7,7 @@ import com.kfyty.loveqq.framework.core.autoconfig.beans.AutowiredCapableSupport;
 import com.kfyty.loveqq.framework.core.autoconfig.beans.BeanDefinition;
 import com.kfyty.loveqq.framework.core.autoconfig.beans.ConditionalBeanDefinition;
 import com.kfyty.loveqq.framework.core.autoconfig.beans.FactoryBeanDefinition;
+import com.kfyty.loveqq.framework.core.autoconfig.beans.GenericBeanDefinition;
 import com.kfyty.loveqq.framework.core.autoconfig.beans.MethodBeanDefinition;
 import com.kfyty.loveqq.framework.core.autoconfig.beans.autowired.AutowiredProcessor;
 import com.kfyty.loveqq.framework.core.autoconfig.condition.ConditionContext;
@@ -84,7 +85,7 @@ public abstract class AbstractAutowiredBeanFactory extends AbstractBeanFactory {
 
     @Override
     public void resolveNestedBeanDefinitionReference(BeanDefinition beanDefinition) {
-        if (!MethodBeanDefinition.isResolveNested(beanDefinition)) {
+        if (!GenericBeanDefinition.hasConfig(beanDefinition)) {
             return;
         }
         try {
@@ -102,13 +103,13 @@ public abstract class AbstractAutowiredBeanFactory extends AbstractBeanFactory {
 
     @Override
     public void resolveRegisterNestedBeanDefinition(BeanDefinition beanDefinition) {
-        if (!MethodBeanDefinition.isResolveNested(beanDefinition)) {
+        if (!GenericBeanDefinition.hasConfig(beanDefinition)) {
             return;
         }
         for (Method method : ReflectUtil.getMethods(beanDefinition.getBeanType())) {
             Bean beanAnnotation = AnnotationUtil.findAnnotation(method, Bean.class);
             if (beanAnnotation != null) {
-                this.registerBeanDefinition(genericBeanDefinition(beanDefinition, method, beanAnnotation).getBeanDefinition(), beanAnnotation.resolveNested());
+                this.registerBeanDefinition(genericBeanDefinition(beanDefinition, method, beanAnnotation).getBeanDefinition(), beanAnnotation.hasConfig());
             }
         }
     }

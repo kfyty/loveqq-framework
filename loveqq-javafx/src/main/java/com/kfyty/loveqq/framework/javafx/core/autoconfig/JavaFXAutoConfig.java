@@ -22,24 +22,24 @@ import com.kfyty.loveqq.framework.javafx.core.processor.FControllerBeanPostProce
 @ComponentScan(includeFilter = @ComponentFilter(annotations = FController.class))
 public class JavaFXAutoConfig {
 
-    @Bean
+    @Bean(hasConfig = false)
     public ControllerFactory controllerFactory() {
         return new ControllerFactory();
     }
 
-    @Bean
     @Order
+    @Bean(hasConfig = false)
     public FControllerBeanFactoryPostProcessor fControllerBeanFactoryPostProcessor() {
         return new FControllerBeanFactoryPostProcessor();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @Order(Integer.MAX_VALUE)
     public FControllerBeanPostProcessor fControllerBeanPostProcessor() {
         return new FControllerBeanPostProcessor();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @Order(Integer.MAX_VALUE)
     public BootstrapApplication bootstrapApplication() {
         return new BootstrapApplication();

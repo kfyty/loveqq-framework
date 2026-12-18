@@ -24,4 +24,14 @@ public @interface Component {
      * @return bean name
      */
     String value() default "";
+
+    /**
+     * 表示该 bean 是否仍然是一个配置 bean
+     * <p>
+     * 返回 false 时，将不再解析返回组件中可能的嵌套的 {@link Bean}，精确设置该值可提升应用启动性能
+     * </p>
+     *
+     * @return true/false
+     */
+    boolean hasConfig() default false;
 }

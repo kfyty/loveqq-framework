@@ -25,12 +25,12 @@ public class MailAutoConfiguration {
     @Autowired
     private MailProperties mailProperties;
 
-    @Bean
+    @Bean(hasConfig = false)
     public MailService mailService() {
         return new MailService();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean
     public Authenticator mailAuthenticator() {
         return new Authenticator() {
@@ -43,7 +43,7 @@ public class MailAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Session mailSession(Authenticator authenticator, @Autowired(required = false) List<Provider> providers) {
         Session session = Session.getDefaultInstance(this.mailProperties.getProperties(), authenticator);
 

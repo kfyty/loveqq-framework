@@ -22,19 +22,19 @@ import com.kfyty.loveqq.framework.data.korm.intercept.internal.GeneratedKeysInte
 @Import(config = {WorkerNodeServiceConfig.class, WorkerNodeMapper.class})
 public class UidGeneratorAutoConfig {
 
-    @Bean
     @ConditionalOnMissingBean
+    @Bean(hasConfig = false, standalone = true)
     public GeneratedKeysInterceptor generatedKeysInterceptor() {
         return new GeneratedKeysInterceptor();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean
     public WorkerIdAssigner disposableWorkerIdAssigner() {
         return new DisposableWorkerIdAssigner();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean
     public UidGenerator cachedUidGenerator(WorkerIdAssigner workerIdAssigner) {
         CachedUidGenerator uidGenerator = new CachedUidGenerator();

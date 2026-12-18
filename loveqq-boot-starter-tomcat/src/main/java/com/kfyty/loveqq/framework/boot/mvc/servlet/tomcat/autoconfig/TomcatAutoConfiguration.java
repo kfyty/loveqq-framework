@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
  */
 @Configuration
 @ConditionalOnEnableWebMvc
-public class TomcatAutoConfig {
+public class TomcatAutoConfiguration {
     @Autowired
     private ApplicationContext applicationContext;
 
@@ -60,7 +60,7 @@ public class TomcatAutoConfig {
     private List<ServletRequestListener> servletRequestListeners;
 
     @ConfigurationProperties("k.mvc.tomcat")
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public TomcatProperties tomcatProperties(MultipartConfigElement multipartConfig) {
         TomcatProperties config = this.webServerProperties.copy(new TomcatProperties(this.applicationContext.getPrimarySource(), multipartConfig));
         config.setLifecycleListeners(this.lifecycleListeners);
@@ -73,7 +73,7 @@ public class TomcatAutoConfig {
         return config;
     }
 
-    @Bean(destroyMethod = "stop", resolveNested = false, independent = true)
+    @Bean(destroyMethod = "stop", hasConfig = false, standalone = true)
     public TomcatWebServer tomcatWebServer(TomcatProperties config, DispatcherServlet dispatcherServlet) {
         return new TomcatWebServer(config, dispatcherServlet);
     }

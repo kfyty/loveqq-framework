@@ -21,7 +21,7 @@ import java.util.Locale;
  * @email kfyty725@hotmail.com
  */
 @Data
-@Component
+@Component(hasConfig = true)
 @ConfigurationProperties("k.i18n")
 public class I18nResourceBundleProperties {
     /**
@@ -34,13 +34,13 @@ public class I18nResourceBundleProperties {
      */
     private List<String> resources;
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean
     public LocaleResolver defaultLocaleResolver() {
         return new DefaultLocaleResolver(this.defaultLocale);
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean
     public I18nResourceBundle defaultI18nResourceBundle(LocaleResolver localeResolver) {
         if (CommonUtil.empty(this.resources)) {

@@ -46,7 +46,7 @@ public class RedissonAutoConfiguration {
     private Optional<ExecutorService> redisListenerExecutor;
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Codec jsonJacksonCodec(@Autowired(required = false) ObjectMapper objectMapper) {
         if (objectMapper == null) {
             return new JsonJacksonCodec();
@@ -55,7 +55,7 @@ public class RedissonAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(destroyMethod = "shutdown", resolveNested = false, independent = true)
+    @Bean(destroyMethod = "shutdown", hasConfig = false, standalone = true)
     public RedissonClient redissonClient(RedissonProperties redissonProperties, @Autowired(required = false) Codec codec) {
         if (redissonProperties.getCodec() == null) {
             redissonProperties.setCodec(codec);
@@ -64,20 +64,20 @@ public class RedissonAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(destroyMethod = "shutdown", resolveNested = false, independent = true)
+    @Bean(destroyMethod = "shutdown", hasConfig = false, standalone = true)
     @ConditionalOnProperty(prefix = "k.redis.redisson", value = "reactive", havingValue = "true")
     public RedissonReactiveClient reactiveRedissonClient(RedissonClient redissonClient) {
         return redissonClient.reactive();
     }
 
-    @Bean(resolveNested = false)
+    @Bean(hasConfig = false)
     public RedisMessageQueue redisMessageQueue(RedissonClient redissonClient) {
         return this.redisListenerExecutor
                 .map(executorService -> new DefaultRedisMessageQueue(redissonClient, executorService))
                 .orElseGet(() -> new DefaultRedisMessageQueue(redissonClient, this.defaultThreadPoolExecutor));
     }
 
-    @Bean(resolveNested = false)
+    @Bean(hasConfig = false)
     public RedisMQMessageListenerRegistry redisMQMessageListenerRegistry(BeanFactory beanFactory, Lazy<RedisMessageQueue> redisMessageQueue) {
         return new RedisMQMessageListenerRegistry(beanFactory, redisMessageQueue);
     }

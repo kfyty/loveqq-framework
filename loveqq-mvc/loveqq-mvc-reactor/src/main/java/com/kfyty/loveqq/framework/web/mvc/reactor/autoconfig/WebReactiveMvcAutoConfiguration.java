@@ -26,7 +26,7 @@ import java.util.List;
  */
 @Configuration
 @ConditionalOnBean(ReactiveWebServer.class)
-public class WebReactiveMvcAutoConfig {
+public class WebReactiveMvcAutoConfiguration {
     @Autowired
     private ReactiveWriter reactiveWriter;
 
@@ -45,7 +45,7 @@ public class WebReactiveMvcAutoConfig {
     @Autowired(required = false)
     private List<ExceptionHandler> exceptionHandlers;
 
-    @Bean
+    @Bean(hasConfig = false)
     public DispatcherHandler dispatcherHandler(@Value("${k.server.view.prefix:}") String prefix,
                                                @Value("${k.server.view.suffix:}") String suffix) {
         DispatcherHandler dispatcherHandler = new DispatcherHandler();

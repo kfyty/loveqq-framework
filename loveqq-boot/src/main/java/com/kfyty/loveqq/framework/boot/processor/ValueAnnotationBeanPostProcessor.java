@@ -36,7 +36,7 @@ public class ValueAnnotationBeanPostProcessor implements InstantiationAwareBeanP
 
     @Override
     public Object postProcessAfterInstantiation(Object bean, String beanName, BeanDefinition beanDefinition) {
-        if (MethodBeanDefinition.isIgnoredAutowired(beanDefinition)) {
+        if (MethodBeanDefinition.isSkipAutowired(beanDefinition)) {
             return null;
         }
         Object target = AopUtil.getTarget(bean);

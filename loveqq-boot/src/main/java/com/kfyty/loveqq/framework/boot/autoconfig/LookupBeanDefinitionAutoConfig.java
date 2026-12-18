@@ -16,7 +16,7 @@ import com.kfyty.loveqq.framework.core.autoconfig.condition.annotation.Condition
 @ConditionalOnMissingBean(LookupBeanDefinitionImport.class)
 public class LookupBeanDefinitionAutoConfig {
 
-    @Bean
+    @Bean(hasConfig = false)
     public LookupBeanDefinitionImport lookupBeanDefinitionImport() {
         return new LookupBeanDefinitionImport();
     }

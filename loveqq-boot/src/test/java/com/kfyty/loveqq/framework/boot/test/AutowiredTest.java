@@ -193,7 +193,7 @@ abstract class InterImpl<T> implements Inter {
     }
 }
 
-@Service
+@Component(hasConfig = true)
 class Inter1 extends InterImpl<Bean1> implements InitializingBean {
     @Autowired
     private Bean1 bean1;

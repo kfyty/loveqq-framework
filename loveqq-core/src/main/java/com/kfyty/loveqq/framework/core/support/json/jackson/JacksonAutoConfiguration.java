@@ -16,12 +16,12 @@ import com.kfyty.loveqq.framework.core.utils.JsonUtil;
  * @date 2022/7/17 18:46
  * @email kfyty725@hotmail.com
  */
-@Component
+@Component(hasConfig = true)
 @ConditionalOnWebApplication
-public class JacksonAutoConfig implements ContextOnRefresh {
+public class JacksonAutoConfiguration implements ContextOnRefresh {
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public ObjectMapper defaultObjectMapper() {
         return JsonUtil.configure();
     }

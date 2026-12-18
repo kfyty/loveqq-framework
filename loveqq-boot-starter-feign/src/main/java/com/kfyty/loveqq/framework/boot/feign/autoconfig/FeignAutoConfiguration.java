@@ -52,7 +52,7 @@ public class FeignAutoConfiguration {
     private FeignProperties feignProperties;
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Encoder feignEncoder() {
         if (this.objectMapper == null) {
             return new LoveqqEncoder(new JacksonEncoder(JsonUtil.configure()));
@@ -61,7 +61,7 @@ public class FeignAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Decoder feignDecoder() {
         if (this.objectMapper == null) {
             return new LoveqqDecoder(JsonUtil.configure());
@@ -70,24 +70,24 @@ public class FeignAutoConfiguration {
     }
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public Client defaultClient() {
         return new Client.Default(null, null);
     }
 
-    @Bean(resolveNested = false)
+    @Bean(hasConfig = false)
     @ConditionalOnClass("com.kfyty.loveqq.framework.cloud.bootstrap.event.ServerEvent")
     public CloudServerListener cloudServerListener() {
         return new CloudServerListener();
     }
 
-    @Bean(resolveNested = false)
+    @Bean(hasConfig = false)
     @ConditionalOnClass("com.kfyty.loveqq.framework.cloud.bootstrap.event.ServerEvent")
     public LoadBalancerClientFactory loadBalancerClientFactory() {
         return new LoadBalancerClientFactory();
     }
 
-    @Bean(destroyMethod = "shutdown", resolveNested = false, independent = true)
+    @Bean(destroyMethod = "shutdown", hasConfig = false, standalone = true)
     @ConditionalOnClass("com.kfyty.loveqq.framework.cloud.bootstrap.event.ServerEvent")
     public ZoneAwareLoadBalancer<Server> zoneAwareLoadBalancer() {
         IRule rule = this.feignProperties.getRule();
@@ -97,25 +97,25 @@ public class FeignAutoConfiguration {
         return loadBalancer;
     }
 
-    @Component
+    @Component(hasConfig = true)
     @ConditionalOnMissingBean(Contract.class)
     @ConditionalOnClass("com.kfyty.loveqq.framework.web.core.annotation.RequestMapping")
     static class LoveqqMvcContractAutoConfig {
 
-        @Bean(resolveNested = false, independent = true)
+        @Bean(hasConfig = false, standalone = true)
         public Contract loveqqMvcContract(PlaceholdersResolver placeholdersResolver) {
             return new LoveqqMvcContract(new Contract.Default(), placeholdersResolver);
         }
     }
 
     @Order
-    @Component
+    @Component(hasConfig = true)
     @ConditionalOnClass({"okhttp3.OkHttpClient", "feign.okhttp.OkHttpClient"})
     static class OkHttpClientAutoConfig {
         @Autowired(required = false)
         private okhttp3.OkHttpClient.Builder okHttpBuilder;
 
-        @Bean(resolveNested = false, independent = true)
+        @Bean(hasConfig = false, standalone = true)
         public okhttp3.OkHttpClient okHttpClient() {
             if (this.okHttpBuilder == null) {
                 return new okhttp3.OkHttpClient();
@@ -123,23 +123,23 @@ public class FeignAutoConfiguration {
             return new okhttp3.OkHttpClient(this.okHttpBuilder);
         }
 
-        @Bean(resolveNested = false, independent = true)
+        @Bean(hasConfig = false, standalone = true)
         public Client okHttpFeignClient(okhttp3.OkHttpClient okHttpClient) {
             return new OkHttpClient(okHttpClient);
         }
     }
 
     @Order
-    @Component
+    @Component(hasConfig = true)
     @ConditionalOnClass({"org.apache.http.client.HttpClient", "feign.httpclient.ApacheHttpClient"})
     static class HttpClientAutoConfig {
 
-        @Bean(resolveNested = false, independent = true)
+        @Bean(hasConfig = false, standalone = true)
         public HttpClient httpClient() {
             return HttpClientBuilder.create().build();
         }
 
-        @Bean(resolveNested = false, independent = true)
+        @Bean(hasConfig = false, standalone = true)
         public Client httpClientFeignClient(HttpClient httpClient) {
             return new ApacheHttpClient(httpClient);
         }

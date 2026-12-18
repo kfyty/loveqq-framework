@@ -19,18 +19,18 @@ import org.apache.ibatis.transaction.TransactionFactory;
 public class MybatisAutoConfiguration {
 
     @ConditionalOnMissingBean
-    @Bean(resolveNested = false, independent = true)
+    @Bean(hasConfig = false, standalone = true)
     public TransactionFactory mytbatisTransactionFactory() {
         return new LoveqqTransactionFactory();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     @ConditionalOnMissingBean(SqlSessionFactory.class)
     public SqlSessionFactoryBean sqlSessionFactoryBean() {
         return new SqlSessionFactoryBean();
     }
 
-    @Bean
+    @Bean(hasConfig = false, standalone = true)
     public ConcurrentSqlSession sqlSession(MybatisProperties properties, SqlSessionFactory sqlSessionFactory) {
         if (properties.getExecutorType() == null) {
             return new ConcurrentSqlSession(sqlSessionFactory);
@@ -38,12 +38,12 @@ public class MybatisAutoConfiguration {
         return new ConcurrentSqlSession(sqlSessionFactory, properties.getExecutorType());
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     public MapperScanner mapperScanner() {
         return new MapperScanner();
     }
 
-    @Bean
+    @Bean(hasConfig = false)
     public MapperAnnotationScanner mapperAnnotationScanner() {
         return new MapperAnnotationScanner();
     }
