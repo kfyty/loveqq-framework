@@ -17,6 +17,6 @@ public class DataSourceAspect {
 
     @Around("@annotation(dataSource)")
     public Object around(ProceedingJoinPoint pjp, DataSource dataSource) throws Throwable {
-        return ThreadLocalRoutingDataSource.proceedOnDataSource(dataSource.value(), pjp::proceed);
+        return ScopedLocalRoutingDataSource.proceedOnDataSource(dataSource.value(), pjp::proceed);
     }
 }

@@ -41,4 +41,9 @@ public class DataSourceProperties {
      * 驱动类全限定名
      */
     private String driverClassName;
+
+    /**
+     * 默认数据源名称
+     */
+    private String defaultDataSource;
 }

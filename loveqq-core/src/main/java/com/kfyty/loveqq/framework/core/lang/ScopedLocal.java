@@ -15,11 +15,6 @@ import java.lang.ScopedValue;
  */
 public interface ScopedLocal<T> {
     /**
-     * {@link ScopedValue} 是否可用
-     */
-    boolean SCOPED_VALUE_AVAILABLE = ReflectUtil.isPresent("java.lang.ScopedValue");
-
-    /**
      * 获取设置的值
      *
      * @return 值，可能为空
@@ -48,6 +43,9 @@ public interface ScopedLocal<T> {
      * @return 实例
      */
     static <T> ScopedLocal<T> create() {
-        return SCOPED_VALUE_AVAILABLE ? new ScopedValueScopedLocal<>() : new ThreadLocalScopedLocal<>();
+        if (Runtime.version().feature() < 25) {
+            return new ThreadLocalScopedLocal<>();
+        }
+        return new ScopedValueScopedLocal<>();
     }
 }

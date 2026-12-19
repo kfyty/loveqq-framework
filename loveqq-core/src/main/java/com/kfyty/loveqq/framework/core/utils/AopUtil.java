@@ -4,6 +4,7 @@ import com.kfyty.loveqq.framework.core.exception.ResolvableException;
 import com.kfyty.loveqq.framework.core.proxy.MethodInterceptorChain;
 import com.kfyty.loveqq.framework.core.proxy.MethodInterceptorChainPoint;
 import com.kfyty.loveqq.framework.core.proxy.MethodInvocationInterceptor;
+import javassist.util.proxy.MethodHandler;
 import javassist.util.proxy.ProxyFactory;
 
 import java.lang.reflect.InvocationHandler;
@@ -70,14 +71,18 @@ public abstract class AopUtil {
      */
     public static Object getTarget(Object bean) {
         if (isClassProxy(bean)) {
-            return of(getProxyInterceptorChain(bean)).map(MethodInvocationInterceptor::getTarget).orElse(bean);
-        }
-        if (isJdkProxy(bean)) {
-            InvocationHandler invocationHandler = Proxy.getInvocationHandler(bean);
-            if (invocationHandler instanceof MethodInterceptorChain chain) {
+            MethodHandler handler = ProxyFactory.getHandler((javassist.util.proxy.Proxy) bean);
+            if (handler instanceof MethodInterceptorChain chain) {
                 return ofNullable(chain.getTarget()).orElse(bean);
             }
-            return invocationHandler;
+            return handler;
+        }
+        if (isJdkProxy(bean)) {
+            InvocationHandler handler = Proxy.getInvocationHandler(bean);
+            if (handler instanceof MethodInterceptorChain chain) {
+                return ofNullable(chain.getTarget()).orElse(bean);
+            }
+            return handler;
         }
         return bean;
     }
@@ -142,12 +147,16 @@ public abstract class AopUtil {
      */
     public static boolean addProxyInterceptorPoint(Object bean, MethodInterceptorChainPoint methodInterceptorChainPoint) {
         if (isClassProxy(bean)) {
-            getProxyInterceptorChain(bean).addInterceptorPoint(methodInterceptorChainPoint);
-            return true;
+            MethodHandler handler = ProxyFactory.getHandler((javassist.util.proxy.Proxy) bean);
+            if (handler instanceof MethodInterceptorChain chain) {
+                chain.addInterceptorPoint(methodInterceptorChainPoint);
+                return true;
+            }
+            return false;
         }
         if (isJdkProxy(bean)) {
-            InvocationHandler invocationHandler = Proxy.getInvocationHandler(bean);
-            if (invocationHandler instanceof MethodInterceptorChain chain) {
+            InvocationHandler handler = Proxy.getInvocationHandler(bean);
+            if (handler instanceof MethodInterceptorChain chain) {
                 chain.addInterceptorPoint(methodInterceptorChainPoint);
                 return true;
             }

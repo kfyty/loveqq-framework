@@ -16,17 +16,17 @@ import java.util.Map;
  * @email kfyty725@hotmail.com
  */
 @NoArgsConstructor
-public class ThreadLocalRoutingDataSource extends AbstractRoutingDataSource {
+public class ScopedLocalRoutingDataSource extends AbstractRoutingDataSource {
     /**
      * 线程上下文数据源 key
      */
     public static final ScopedLocal<Object> DATA_SOURCE_KEY = ScopedLocal.create();
 
-    public ThreadLocalRoutingDataSource(DataSource defaultDataSource) {
+    public ScopedLocalRoutingDataSource(DataSource defaultDataSource) {
         this(defaultDataSource, Collections.emptyMap());
     }
 
-    public ThreadLocalRoutingDataSource(DataSource defaultDataSource, Map<Object, DataSource> dataSourceMap) {
+    public ScopedLocalRoutingDataSource(DataSource defaultDataSource, Map<Object, DataSource> dataSourceMap) {
         this.setDefaultDataSource(defaultDataSource);
         this.addDataSource(dataSourceMap);
     }

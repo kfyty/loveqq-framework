@@ -4,16 +4,17 @@ import com.alibaba.druid.filter.Filter;
 import com.alibaba.druid.pool.DruidDataSource;
 import com.alibaba.druid.support.jakarta.StatViewServlet;
 import com.kfyty.loveqq.framework.boot.data.jdbc.DataSourceAspect;
+import com.kfyty.loveqq.framework.boot.data.jdbc.ScopedLocalRoutingDataSource;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Autowired;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Bean;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Component;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Configuration;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.ConfigurationProperties;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Import;
+import com.kfyty.loveqq.framework.core.autoconfig.annotation.Primary;
 import com.kfyty.loveqq.framework.core.autoconfig.annotation.Value;
 import com.kfyty.loveqq.framework.core.autoconfig.condition.annotation.ConditionalOnBean;
 import com.kfyty.loveqq.framework.core.autoconfig.condition.annotation.ConditionalOnClass;
-import com.kfyty.loveqq.framework.core.autoconfig.condition.annotation.ConditionalOnMissingBean;
 import com.kfyty.loveqq.framework.core.autoconfig.condition.annotation.ConditionalOnProperty;
 import com.kfyty.loveqq.framework.core.utils.CommonUtil;
 import com.kfyty.loveqq.framework.web.mvc.servlet.ServletRegistrationBean;
@@ -22,6 +23,7 @@ import jakarta.servlet.ServletContext;
 
 import javax.sql.DataSource;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 描述: 数据源自动配置
@@ -39,8 +41,18 @@ public class DataSourceAutoConfiguration {
         return new DataSourceAspect();
     }
 
+    @Primary
+    @Bean(hasConfig = false, standalone = true)
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public DataSource routingDataSource(DataSourceProperties properties, Map<String, DataSource> dataSourceMap) {
+        DataSource dataSource = dataSourceMap.get(properties.getDefaultDataSource());
+        if (dataSource == null) {
+            throw new IllegalArgumentException("The unknown default dataSource.");
+        }
+        return new ScopedLocalRoutingDataSource(dataSource, (Map) dataSourceMap);
+    }
+
     @Component(hasConfig = true)
-    @ConditionalOnMissingBean(DataSource.class)
     @ConditionalOnBean(DataSourceAutoConfiguration.class)
     @ConditionalOnProperty(prefix = "k.datasource", value = "type", havingValue = "com.zaxxer.hikari.HikariDataSource")
     public static class HikariDataSourceAutoConfig {
@@ -61,7 +73,6 @@ public class DataSourceAutoConfiguration {
 
     @Component(hasConfig = true)
     @Import(config = DruidDataSourceAutoConfig.DruidServletAutoConfig.class)
-    @ConditionalOnMissingBean(DataSource.class)
     @ConditionalOnBean(DataSourceAutoConfiguration.class)
     @ConditionalOnProperty(prefix = "k.datasource", value = "type", havingValue = "com.alibaba.druid.pool.DruidDataSource")
     public static class DruidDataSourceAutoConfig {
@@ -107,7 +118,6 @@ public class DataSourceAutoConfiguration {
     }
 
     @Component(hasConfig = true)
-    @ConditionalOnMissingBean(DataSource.class)
     @ConditionalOnBean(DataSourceAutoConfiguration.class)
     @ConditionalOnProperty(prefix = "k.datasource", value = "type", havingValue = "org.apache.tomcat.jdbc.pool.DataSource")
     public static class TomcatDataSourceAutoConfig {
